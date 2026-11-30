@@ -2,7 +2,7 @@
 
 **FIFO frontier · traversal state** · ID1021, KTH Royal Institute of Technology · 2026
 
-[Full original PDF report (5 pages)](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/09-breadth-first-search/report.pdf) · [Portfolio index](../README.md)
+[Full original PDF report (5 pages)](https://raw.githubusercontent.com/Ighorreis97/algorithms-and-data-structures-in-c/main/09-breadth-first-search/report.pdf) · [Portfolio index](../README.md)
 
 ## Overview
 
@@ -68,4 +68,4 @@ The queue controls traversal order and exposes an incremental interface. The rep
 
 The PDF links open the original file directly, bypassing GitHub's document preview. If your browser downloads it, open it in your PDF viewer.
 
-[Read the original academic report](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/09-breadth-first-search/report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. No new numerical benchmark is claimed.
+[Read the original academic report](https://raw.githubusercontent.com/Ighorreis97/algorithms-and-data-structures-in-c/main/09-breadth-first-search/report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. No new numerical benchmark is claimed.
