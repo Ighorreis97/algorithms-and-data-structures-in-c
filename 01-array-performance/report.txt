@@ -1,0 +1,176 @@
+Array performance — text extracted from the original ID1021 report
+Original PDF pages 1–4. Figures and original visual layout are not included.
+This text edition is not a standalone source-code distribution.
+
+--- Original PDF page 1 ---
+
+Arrays and performance time in C
+                       Ighor Halmenschlager Reis
+
+                               Winter 2026
+
+
+Objective
+The objective is to measure the time efficiency of different operations over
+an array of elements in C. Three different operations are evaluated in this
+report:
+    Random access: reading or writing a value at a random location in an
+array.
+    Search: searching through an array to locate an item.
+    Duplicates: detect all duplicates in an array.
+
+
+Method of accuracy
+We measure time by using the Windows performance counter to read the tick
+value before and after executing a single operation. After obtaining both
+values, we calculate the difference in ticks and convert it to nanoseconds
+by multiplying the tick difference by 1,000,000,000 and then dividing the
+result by the counter frequency, which converts ticks into seconds. The code
+below illustrates how the performance counter is used to measure the elapsed
+execution time on Windows.
+
+    QueryPerformanceCounter(&t_start); //counter starts
+    //Program execution
+    QueryPerformanceCounter(&t_stop); //counter stops
+
+Random access
+We used a program that measures how long it takes to read values from an
+array at random positions. First, it creates a list of numbers that will be
+accessed during the test. It also creates a separate list that contains ran-
+domly chosen positions, so the randomness is decided before the measure-
+ment starts. The program then measures the time it takes to repeatedly
+read values from the first list using those random positions and add them
+to a total. To increase accuracy,the measurement is repeated several times
+
+--- Original PDF page 2 ---
+
+and only the fastest result is kept. The final result is divided by the number
+of repetitions, which gives a consistent estimate of the time needed for one
+array access.
+
+//start counter
+for (int i = 0; i < loop; i++) {
+    sum += array[index[i]];
+}
+//end counter
+
+
+                Array size n      nanoseconds per access
+                100                        1.8
+                200                        1.7
+                400                        1.8
+                800                        1.7
+                1600                       1.7
+
+Table 1: Different values of n and its corresponding minimum values to run
+
+
+
+
+Random access discussion
+As shown in the table, the measured runtime is highly consistent, with a
+small variation even though the size of the array is doubling every time.
+
+Search
+We used a program that measures how long it takes to search for values in
+an array. First, the program creates an array filled with random numbers
+and a separate list of values that will be searched for during the test. The
+program then measures the time it takes to repeatedly search through the
+array to check whether each value is inside of the array. For every search,
+the array is scanned from the beginning until the value is found or the end
+of the array is reached. To increase accuracy, the measurement is repeated
+several times and only the fastest result is kept. The total measured time
+is divided by the number of searches, which gives a stable estimate of the
+time needed for one search operation.
+
+//start counter
+for (int i = 0; i < loop; i++) {
+        int key = keys[i];
+        for (int j = 0; j < n; j++) {
+            if (key == array[j]) {
+                sum++;
+
+--- Original PDF page 3 ---
+
+break;
+              }
+        }
+    }
+//end counter
+
+                    Array size n     time(ns)     ratio
+                    100                 153
+                    200                 295        1.93
+                    400                 584        1.98
+                    800                1160        1.99
+                    1600               2320        2.00
+                    3200               4690        2.02
+                    6400               9310        1.99
+
+Table 2: Measured execution times and ratios between consecutive measure-
+ments.
+
+
+
+
+Search discussion
+The results show that when the input size doubles, the measured execution
+time increases by a factor close to two. This behavior is consistent across
+all tested array sizes, from 100 up to 6400 elements, where the ratios remain
+very stable and close to 2. This indicates that the time required for the
+search operation grows proportionally with the size of the array.
+
+Duplicates
+We used a program that measures how long it takes to find duplicated values
+in an array. First, the program creates an array of numbers where each value
+could appear more than once. It then goes through all elements in the array
+and seeks if the same value appears again. When a duplicate is found, it
+is counted once and the search for that value stops. To make the result
+more reliable, the same measurement is performed several times and the
+fastest run is kept, which gives a stable indication of how long it takes to
+find duplicates for a given array size.
+
+//start counter
+for (int i = 0; i < n; i++) {
+    for (int j = i + 1; j < n; j++) {
+        if (array[i] == array[j]) {
+            break;
+        }
+
+--- Original PDF page 4 ---
+
+}
+}
+//end counter
+
+
+                     Array size n     time(ns)     ratio
+                     100                 5200
+                     200                20300      3.90
+                     400                73500      3.62
+                     800                296000     4.03
+                     1600              1160000     3.92
+                     3200              4720000     4.07
+
+Table 3: Execution time required to find duplicates in arrays of different
+sizes and ratios between consecutive measurements
+
+
+
+
+Duplicates discussion
+The results show that when the input size is doubled, the execution time
+grows to about four times its previous value, which indicates that the number
+of operations grows rapidly as the array becomes larger in a predictable way.
+
+Summary
+In this assignment, three different array operations were measured and ana-
+lyzed. The random access program showed constant execution time because
+each value is accessed directly using a known position, which corresponds
+to O(1) behavior. The search program required scanning the array until a
+value was found or the end was reached, causing the execution time to grow
+proportionally with the array size, which matches O(n) behavior. Finally,
+the duplicate detection program compared each element with the remaining
+elements in the array, resulting in a rapidly increasing execution time as the
+array grew, which corresponds to O(n²) behavior. The measured results for
+all three programs clearly reflect these expected growth patterns.
