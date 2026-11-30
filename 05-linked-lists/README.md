@@ -2,7 +2,7 @@
 
 **Pointers · ownership · locality** · ID1021, KTH Royal Institute of Technology · 2026
 
-[Full original PDF report (8 pages)](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/05-linked-lists/report.pdf) · [Portfolio index](../README.md)
+[Full original PDF report (8 pages)](https://raw.githubusercontent.com/Ighorreis97/algorithms-and-data-structures-in-c/main/05-linked-lists/report.pdf) · [Portfolio index](../README.md)
 
 ## Overview
 
@@ -73,4 +73,4 @@ Linked-list append scales with the first list length in this design. An array ap
 
 The PDF links open the original file directly, bypassing GitHub's document preview. If your browser downloads it, open it in your PDF viewer.
 
-[Read the original academic report](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/05-linked-lists/report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.
+[Read the original academic report](https://raw.githubusercontent.com/Ighorreis97/algorithms-and-data-structures-in-c/main/05-linked-lists/report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.
