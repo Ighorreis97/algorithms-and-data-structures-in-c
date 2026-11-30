@@ -2,7 +2,7 @@
 
 **Collision handling · load · representation** · ID1021, KTH Royal Institute of Technology · 2026
 
-[Full original PDF report (7 pages)](report.pdf) · [Portfolio index](../README.md)
+[Full original PDF report (7 pages)](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/10-hash-tables/report.pdf) · [Portfolio index](../README.md)
 
 ## Overview
 
@@ -70,4 +70,6 @@ A nearly full linear-probing table is sensitive to clustering. Direct indexing r
 
 ## Original documentation
 
-[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.
+The PDF links open the original file directly, bypassing GitHub's document preview. If your browser downloads it, open it in your PDF viewer.
+
+[Read the original academic report](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/10-hash-tables/report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.

@@ -28,21 +28,23 @@ The railway project evolves from recursive DFS and pruning to a priority-queue a
 
 ## Project collection
 
+PDF links open the original files directly instead of using GitHub’s preview. If prompted, download and open the PDF in your viewer.
+
 | Project | Technical focus | Original report |
 | --- | --- | --- |
-| [Array performance and complexity](01-array-performance/README.md) | Benchmark design · O(1), O(n), O(n²) | [PDF · 4 pp.](01-array-performance/report.pdf) |
-| [HP-35-inspired stack calculator](02-stack-calculator/README.md) | LIFO · memory safety · RPN | [PDF · 5 pp.](02-stack-calculator/report.pdf) |
-| [Searching in arrays](03-searching/README.md) | Linear vs binary search · timing | [PDF · 6 pp.](03-searching/report.pdf) |
-| [Sorting algorithms](04-sorting/README.md) | Selection · insertion · merge sort | [PDF · 7 pp.](04-sorting/report.pdf) |
-| [Linked lists and memory management](05-linked-lists/README.md) | Pointers · ownership · locality | [PDF · 8 pp.](05-linked-lists/report.pdf) |
-| [Queue implementation and optimization](06-queues/README.md) | FIFO · O(n) to O(1) enqueue | [PDF · 6 pp.](06-queues/report.pdf) |
-| [Dynamic circular queue](07-circular-queues/README.md) | Circular indexing · amortized cost | [PDF · 5 pp.](07-circular-queues/report.pdf) |
-| [Binary search trees and tree shape](08-binary-search-trees/README.md) | Recursion · lookup · traversal | [PDF · 8 pp.](08-binary-search-trees/report.pdf) |
-| [Breadth-first search and lazy traversal](09-breadth-first-search/README.md) | FIFO frontier · traversal state | [PDF · 5 pp.](09-breadth-first-search/report.pdf) |
-| [Hash tables and postal-code lookup](10-hash-tables/README.md) | Collision handling · load · representation | [PDF · 7 pp.](10-hash-tables/report.pdf) |
-| [Heaps and priority queues](11-heaps-and-priority-queues/README.md) | Priority ordering · heap layout | [PDF · 8 pp.](11-heaps-and-priority-queues/report.pdf) |
-| [Railway routing with recursive DFS](12-railway-graph-search/README.md) | Weighted graphs · cycle detection · pruning | [PDF · 9 pp.](12-railway-graph-search/report.pdf) |
-| [Dijkstra shortest-path routing](13-dijkstra/README.md) | Priority queue · settled paths · graph search | [PDF · 5 pp.](13-dijkstra/report.pdf) |
+| [Array performance and complexity](01-array-performance/README.md) | Benchmark design · O(1), O(n), O(n²) | [PDF · 4 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/01-array-performance/report.pdf) |
+| [HP-35-inspired stack calculator](02-stack-calculator/README.md) | LIFO · memory safety · RPN | [PDF · 5 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/02-stack-calculator/report.pdf) |
+| [Searching in arrays](03-searching/README.md) | Linear vs binary search · timing | [PDF · 6 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/03-searching/report.pdf) |
+| [Sorting algorithms](04-sorting/README.md) | Selection · insertion · merge sort | [PDF · 7 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/04-sorting/report.pdf) |
+| [Linked lists and memory management](05-linked-lists/README.md) | Pointers · ownership · locality | [PDF · 8 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/05-linked-lists/report.pdf) |
+| [Queue implementation and optimization](06-queues/README.md) | FIFO · O(n) to O(1) enqueue | [PDF · 6 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/06-queues/report.pdf) |
+| [Dynamic circular queue](07-circular-queues/README.md) | Circular indexing · amortized cost | [PDF · 5 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/07-circular-queues/report.pdf) |
+| [Binary search trees and tree shape](08-binary-search-trees/README.md) | Recursion · lookup · traversal | [PDF · 8 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/08-binary-search-trees/report.pdf) |
+| [Breadth-first search and lazy traversal](09-breadth-first-search/README.md) | FIFO frontier · traversal state | [PDF · 5 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/09-breadth-first-search/report.pdf) |
+| [Hash tables and postal-code lookup](10-hash-tables/README.md) | Collision handling · load · representation | [PDF · 7 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/10-hash-tables/report.pdf) |
+| [Heaps and priority queues](11-heaps-and-priority-queues/README.md) | Priority ordering · heap layout | [PDF · 8 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/11-heaps-and-priority-queues/report.pdf) |
+| [Railway routing with recursive DFS](12-railway-graph-search/README.md) | Weighted graphs · cycle detection · pruning | [PDF · 9 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/12-railway-graph-search/report.pdf) |
+| [Dijkstra shortest-path routing](13-dijkstra/README.md) | Priority queue · settled paths · graph search | [PDF · 5 pp.](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/13-dijkstra/report.pdf) |
 
 ## What the collection demonstrates
 
