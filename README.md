@@ -73,6 +73,10 @@ The results illustrate that computational effort depends on graph exploration an
 
 The original program loads a railway network from CSV, accepts an origin and destination, calculates the minimum total edge weight, and records the search runtime. The Dijkstra version additionally stores predecessor information for route reconstruction.
 
+## Further coursework reports
+
+The [report collection](reports/README.md) documents the earlier array, stack, sorting, queue, tree, hashing and heap experiments that led to this routing project.
+
 ## Academic context
 
 Ighor Halmenschlager Reis — KTH Royal Institute of Technology, ID1021, Spring 2026. This repository summarizes original project reports; source code and datasets can be added when available and authorized for publication. No new implementation or benchmark results are claimed.
