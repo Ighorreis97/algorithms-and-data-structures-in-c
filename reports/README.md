@@ -1,28 +1,19 @@
-# Algorithms and Data Structures — selected report notes
+# Original technical reports
 
-These portfolio summaries are based on the 91-page collection of original ID1021 reports, Spring 2026. They retain the reported experimental results and design decisions, rather than reproducing assessed solutions or claiming fresh measurements.
+All 13 original PDFs are now stored with their corresponding project.
 
-| Report area | Original PDF pages | Portfolio documentation |
-| --- | --- | --- |
-| Array performance; stack calculator; searching; sorting | 1–22 | [Foundations](foundations.md) |
-| Linked lists; queues; circular queue; binary search trees; BFS; hashing; heaps | 23–77 | [Data structures](data-structures.md) |
-| Weighted railway graph and recursive DFS | 78–86 | [Graph search](graph-search.md) |
-| Dijkstra | 87–91 | [Dijkstra](dijkstra.md) |
-
-The binary search tree report appears twice in the source collection (pages 42–49 and 50–57); it is represented once here. Original PDFs, full source implementations and course datasets are not included. Text editions of the 13 distinct reports and selected original code excerpts are available in their respective project directories. Publication of assessed material requires appropriate permission.
-
-## Individual report text editions
-
-- [array performance](../01-array-performance/report.txt)
-- [stack calculator](../02-stack-calculator/report.txt)
-- [searching](../03-searching/report.txt)
-- [sorting](../04-sorting/report.txt)
-- [linked lists](../05-linked-lists/report.txt)
-- [queues](../06-queues/report.txt)
-- [circular queues](../07-circular-queues/report.txt)
-- [binary search trees](../08-binary-search-trees/report.txt)
-- [breadth first search](../09-breadth-first-search/report.txt)
-- [hash tables](../10-hash-tables/report.txt)
-- [heaps and priority queues](../11-heaps-and-priority-queues/report.txt)
-- [railway graph search](../12-railway-graph-search/report.txt)
-- [dijkstra](../13-dijkstra/report.txt)
+| Project | Report |
+| --- | --- |
+| [Array performance and complexity](../01-array-performance/README.md) | [PDF](../01-array-performance/report.pdf) |
+| [HP-35-inspired stack calculator](../02-stack-calculator/README.md) | [PDF](../02-stack-calculator/report.pdf) |
+| [Searching in arrays](../03-searching/README.md) | [PDF](../03-searching/report.pdf) |
+| [Sorting algorithms](../04-sorting/README.md) | [PDF](../04-sorting/report.pdf) |
+| [Linked lists and memory management](../05-linked-lists/README.md) | [PDF](../05-linked-lists/report.pdf) |
+| [Queue implementation and optimization](../06-queues/README.md) | [PDF](../06-queues/report.pdf) |
+| [Dynamic circular queue](../07-circular-queues/README.md) | [PDF](../07-circular-queues/report.pdf) |
+| [Binary search trees and tree shape](../08-binary-search-trees/README.md) | [PDF](../08-binary-search-trees/report.pdf) |
+| [Breadth-first search and lazy traversal](../09-breadth-first-search/README.md) | [PDF](../09-breadth-first-search/report.pdf) |
+| [Hash tables and postal-code lookup](../10-hash-tables/README.md) | [PDF](../10-hash-tables/report.pdf) |
+| [Heaps and priority queues](../11-heaps-and-priority-queues/README.md) | [PDF](../11-heaps-and-priority-queues/report.pdf) |
+| [Railway routing with recursive DFS](../12-railway-graph-search/README.md) | [PDF](../12-railway-graph-search/report.pdf) |
+| [Dijkstra shortest-path routing](../13-dijkstra/README.md) | [PDF](../13-dijkstra/report.pdf) |

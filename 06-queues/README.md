@@ -1,69 +1,89 @@
-# Linked queues in C
+# Queue implementation and optimization
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**FIFO · O(n) to O(1) enqueue** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (6 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Improve FIFO queue performance using a tail pointer.
+## Overview
 
-## Implementation approach documented in the report
+Two linked-list queue implementations are compared: a head-only version and one retaining a tail pointer. The benchmark distinguishes growing queues from alternating insert/remove operations.
 
-Compare a head-only linked queue with a head-and-tail implementation; test growing queues and alternating enqueue/dequeue workloads.
+## Results at a glance
 
-## Results and engineering lessons
+![Queue implementation and optimization — reported data visualization](visual.svg)
 
-Head-only enqueue requires O(n) traversal; retaining a tail pointer changes enqueue to O(1). A sequence of n growing insertions therefore changes from quadratic to linear total work. Empty and last-node removal cases require attention.
+Chart redrawn from the original report’s numeric tables; no new benchmark was run.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
 
-```c
-int dequeue(queue *q) {
-    int res = 0;
-
-    if (q->first != NULL) {
-        node *tmp = q->first;
-        res = tmp->value;
-        q->first = tmp->next;
-        free(tmp);
-    }
-
-    return res;
-
-}
-```
+### Head-only enqueue
 
 ```c
 void enqueue(queue *q, int value) {
     node *new = malloc(sizeof(node));
     new->value = value;
     new->next = NULL;
-
-     if (q->first == NULL) {
-         q->first = new;
-         return;
-     }
-
-     node *p = q->first;
-     while (p->next != NULL) {
-         p = p->next;
-     }
-
-     p->next = new;
+    if (q->first == NULL) {
+        q->first = new;
+        return;
+    }
+    node *p = q->first;
+    while (p->next != NULL) {
+        p = p->next;
+    }
+    p->next = new;
 }
 ```
 
-### Understanding the implementation
+### Head-and-tail enqueue (alternative implementation)
 
-The first enqueue listing illustrates traversal when only a head pointer is stored. The later head-and-tail design removes this traversal, explaining the different growth curves. The reported empty-queue handling is part of the original design discussion.
+```c
+void enqueue(queue *q, int value) {
+    node *new = malloc(sizeof(node));
+    new->value = value;
+    new->next = NULL;
+    if (q->first == NULL) {
+        q->first = new;
+        q->last = new;
+    } else {
+        q->last->next = new;
+        q->last = new;
+    }
+}
+```
 
-## Original report (text edition)
+## Understanding the design
 
-[Read the original report text](report.txt), pages 31–36 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+Retaining the tail makes attachment constant time rather than requiring traversal. The first insertion initializes both pointers; removal of the final element must clear both. These functions are alternative versions, not meant to be compiled in the same file. The report also discusses ambiguous zero returns on an empty queue.
 
-## Evidence and scope
+## Benchmark tables and analysis
 
-Original report collection, pp. 31–36. [Data structures report notes](../reports/data-structures.md).
+### Growing queue (Pattern A)
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+| n | Head only (ms) | Head + tail (ms) | Reported ratio |
+| --- | --- | --- | --- |
+| 1000 | 110 | 7 | 16 |
+| 2000 | 530 | 25 | 21 |
+| 4000 | 2160 | 46 | 47 |
+| 8000 | 8910 | 136 | 65 |
+| 16000 | 53000 | 205 | 260 |
+
+### Alternating enqueue/dequeue (Pattern B)
+
+| n | Head only (ms) | Head + tail (ms) |
+| --- | --- | --- |
+| 1000 | 30 | 36 |
+| 2000 | 60 | 70 |
+| 4000 | 110 | 140 |
+| 8000 | 225 | 270 |
+| 16000 | 450 | 540 |
+
+## Engineering takeaway
+
+Growing insertion sequences change from O(n²) to O(n) total work. When queue size never exceeds one, the extra tail pointer does not offer a meaningful traversal benefit. Reported timings have not been independently validated.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.

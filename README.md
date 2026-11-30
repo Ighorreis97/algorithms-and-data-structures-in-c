@@ -1,74 +1,63 @@
-# Algorithms and Data Structures in C
+# Algorithms & Data Structures in C
 
-A portfolio of 13 C programming and algorithm experiments completed during ID1021 — Algorithms and Data Structures at KTH Royal Institute of Technology, 2026.
+**C programming · algorithm analysis · systems thinking · performance engineering**
 
-The work demonstrates progression from array operations and memory management to data structures, benchmarking, graph modeling and shortest-path routing. The flagship project models a railway network and compares recursive search with a priority-queue-based Dijkstra implementation.
+A collection of 13 programming experiments and original technical reports completed during ID1021 — Algorithms and Data Structures at KTH Royal Institute of Technology (2026). The portfolio progresses from array access and explicit memory management to search, sorting, dynamic structures, hashing, priority queues and weighted-graph routing.
 
-**Repository status:** Technical documentation and historical benchmark data from completed coursework. Each project includes its original report's extracted text and selected C listings with an explanation. Complete original runnable C source files and original PDFs are not included; these are not new implementations or independently reproduced measurements.
+Each project contains selected C listings from the original report, explanations of implementation decisions, a chart or conceptual diagram, tables and the complete original PDF. Benchmark data is transcribed from the reports; charts are redrawn from those values, not newly executed benchmarks.
 
-## Project index
+## Selected engineering experiments
 
-| Project | Focus | Original report pages |
+### Search: how algorithm choice affects scalability
+
+[![Search benchmark](03-searching/visual.svg)](03-searching/README.md)
+
+Binary search requires sorted input, but discards half the remaining search interval at each step. [Read the implementation and full measurements](03-searching/README.md).
+
+### Data structures: how design changes performance
+
+[![Queue benchmark](06-queues/visual.svg)](06-queues/README.md)
+
+A tail pointer eliminates traversal during enqueue. The experiment contrasts growing queues with alternating operations, showing when the structural improvement matters. [Read the queue implementations](06-queues/README.md).
+
+### Systems: routing through a weighted network
+
+[![Dijkstra benchmark](13-dijkstra/visual.svg)](13-dijkstra/README.md)
+
+The railway project evolves from recursive DFS and pruning to a priority-queue approach on a 139-city network. [Explore DFS](12-railway-graph-search/README.md) · [Explore Dijkstra](13-dijkstra/README.md) · [23 recorded Dijkstra benchmark rows](benchmarks/dijkstra.csv).
+
+## Project collection
+
+| Project | Technical focus | Original report |
 | --- | --- | --- |
-| [Array performance in C](01-array-performance/README.md) | Benchmark random access, linear search and nested duplicate detection. | 1–4 |
-| [HP-35-inspired stack calculator](02-stack-calculator/README.md) | Implement an arithmetic calculator using Reverse Polish Notation. | 5–9 |
-| [Searching in arrays](03-searching/README.md) | Compare unsorted linear search, sorted linear search and binary search. | 10–15 |
-| [Sorting algorithms](04-sorting/README.md) | Compare selection sort, insertion sort and merge sort. | 16–22 |
-| [Linked lists in C](05-linked-lists/README.md) | Implement linked list operations and compare them with array-based structures. | 23–30 |
-| [Linked queues in C](06-queues/README.md) | Improve FIFO queue performance using a tail pointer. | 31–36 |
-| [Dynamic circular queue](07-circular-queues/README.md) | Implement a resizable FIFO buffer using wrap-around indexing. | 37–41 |
-| [Binary search trees](08-binary-search-trees/README.md) | Investigate tree shape, lookup and traversal. | 42–49 |
-| [Breadth-first search and lazy sequence](09-breadth-first-search/README.md) | Implement level-order tree traversal with resumable state. | 58–62 |
-| [Hash tables and postal-code lookup](10-hash-tables/README.md) | Evaluate alternative lookup structures using Swedish postal codes. | 63–69 |
-| [Heaps and priority queues](11-heaps-and-priority-queues/README.md) | Compare priority queue implementations and memory layout. | 70–77 |
-| [Weighted railway graph and DFS](12-railway-graph-search/README.md) | Find minimum travel times in a railway graph. | 78–86 |
-| [Dijkstra shortest-path routing](13-dijkstra/README.md) | Improve shortest-path search using a priority queue. | 87–91 |
+| [Array performance and complexity](01-array-performance/README.md) | Benchmark design · O(1), O(n), O(n²) | [PDF · 4 pp.](01-array-performance/report.pdf) |
+| [HP-35-inspired stack calculator](02-stack-calculator/README.md) | LIFO · memory safety · RPN | [PDF · 5 pp.](02-stack-calculator/report.pdf) |
+| [Searching in arrays](03-searching/README.md) | Linear vs binary search · timing | [PDF · 6 pp.](03-searching/report.pdf) |
+| [Sorting algorithms](04-sorting/README.md) | Selection · insertion · merge sort | [PDF · 7 pp.](04-sorting/report.pdf) |
+| [Linked lists and memory management](05-linked-lists/README.md) | Pointers · ownership · locality | [PDF · 8 pp.](05-linked-lists/report.pdf) |
+| [Queue implementation and optimization](06-queues/README.md) | FIFO · O(n) to O(1) enqueue | [PDF · 6 pp.](06-queues/report.pdf) |
+| [Dynamic circular queue](07-circular-queues/README.md) | Circular indexing · amortized cost | [PDF · 5 pp.](07-circular-queues/report.pdf) |
+| [Binary search trees and tree shape](08-binary-search-trees/README.md) | Recursion · lookup · traversal | [PDF · 8 pp.](08-binary-search-trees/report.pdf) |
+| [Breadth-first search and lazy traversal](09-breadth-first-search/README.md) | FIFO frontier · traversal state | [PDF · 5 pp.](09-breadth-first-search/report.pdf) |
+| [Hash tables and postal-code lookup](10-hash-tables/README.md) | Collision handling · load · representation | [PDF · 7 pp.](10-hash-tables/report.pdf) |
+| [Heaps and priority queues](11-heaps-and-priority-queues/README.md) | Priority ordering · heap layout | [PDF · 8 pp.](11-heaps-and-priority-queues/report.pdf) |
+| [Railway routing with recursive DFS](12-railway-graph-search/README.md) | Weighted graphs · cycle detection · pruning | [PDF · 9 pp.](12-railway-graph-search/report.pdf) |
+| [Dijkstra shortest-path routing](13-dijkstra/README.md) | Priority queue · settled paths · graph search | [PDF · 5 pp.](13-dijkstra/report.pdf) |
 
-## Read the original reports
+## What the collection demonstrates
 
-All 13 distinct reports are available as text editions. Each project README contains selected original C code and explains the design, execution behavior and relevant performance trade-offs. The original reports retain the experimental reasoning; the duplicate binary-search-tree report is included only once. Original PDF figures and layout are not available in the text editions.
-
-- [array performance — report text](01-array-performance/report.txt)
-- [stack calculator — report text](02-stack-calculator/report.txt)
-- [searching — report text](03-searching/report.txt)
-- [sorting — report text](04-sorting/report.txt)
-- [linked lists — report text](05-linked-lists/report.txt)
-- [queues — report text](06-queues/report.txt)
-- [circular queues — report text](07-circular-queues/report.txt)
-- [binary search trees — report text](08-binary-search-trees/report.txt)
-- [breadth first search — report text](09-breadth-first-search/report.txt)
-- [hash tables — report text](10-hash-tables/report.txt)
-- [heaps and priority queues — report text](11-heaps-and-priority-queues/report.txt)
-- [railway graph search — report text](12-railway-graph-search/report.txt)
-- [dijkstra — report text](13-dijkstra/report.txt)
-
-## Technical competencies
-
-- C programming: pointers, dynamic allocation, linked structures and explicit memory management.
-- Algorithm design: recursion, iteration, sorting, searching and complexity analysis.
-- Data structures: stacks, queues, trees, hashing, heaps and weighted graphs.
-- Performance engineering: benchmark design, timing, input-size scaling and memory-layout trade-offs.
-- Technical communication: comparing theoretical complexity with measured behavior and discussing limitations.
-
-## Selected results
-
-| Experiment | Reported observation |
+| Competency | Evidence |
 | --- | --- |
-| Array random access | Approximately 1.7–1.8 ns/access for tested small arrays |
-| Binary search | 16 ns at 1,000,000 elements in the reported experiment |
-| Binary search tree | Random vs sorted insertion produced heights 33 vs 16,000 for 16,000 elements |
-| Railway routing | Dijkstra evaluated an extended network of 139 cities |
+| C programming | Pointers, structures, dynamic allocation, recursion, loops and explicit deallocation |
+| Data structure selection | Comparing arrays, lists, queues, trees, hashing and heaps |
+| Algorithm reasoning | Complexity, invariants, traversal order and shortest-path search |
+| Performance analysis | Benchmark design, workload selection, input-size scaling and memory-layout effects |
+| Technical communication | 83 pages of original reports, with code, equations, figures, results and discussion |
 
-Results come from separate coursework reports with different measurement protocols; they are illustrative, not cross-machine or controlled performance guarantees.
+## Repository organization and scope
 
-## Flagship project: railway routing
+Each project folder contains a README, the original PDF report, an SVG visualization and CSV data where numerical experiments were reported. The full original runnable source folders and course datasets are not included; code excerpts are presented as documentation rather than buildable programs. Some examples omit supporting definitions. Historical timings are not independent reproductions or controlled cross-project speedup claims.
 
-See [the original railway overview](reports/railway-overview.md), [graph search](12-railway-graph-search/README.md), [Dijkstra](13-dijkstra/README.md) and [benchmark CSV](benchmarks/dijkstra.csv).
+The original 91-page collection contained a duplicated eight-page binary-search-tree report; the 13 distinct reports are retained once each. The original PDFs are preserved unchanged from the uploaded files.
 
-## Further documentation
-
-The [report collection](reports/README.md) organizes the technical summaries by topic and original report page ranges. Duplicate binary-search-tree pages are represented once.
-
-## Academic context
-
-Ighor Halmenschlager Reis — KTH Royal Institute of Technology. Individual academic work documented for a first engineering internship or summer-job portfolio. Complete source files and original PDF editions may be added when available and authorized for publication.
+Ighor Halmenschlager Reis · KTH Royal Institute of Technology · 2026

@@ -1,22 +1,24 @@
 # Dijkstra shortest-path routing
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**Priority queue · settled paths · graph search** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (5 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Improve shortest-path search using a priority queue.
+## Overview
 
-## Implementation approach documented in the report
+Extends the railway network to 139 cities and replaces exhaustive recursive exploration with a priority queue ordered by distance. The report describes a done array indexed by city ID and predecessor references used for reconstructing routes.
 
-Settle paths by accumulated distance, track processed cities by ID and retain predecessor links for route reconstruction.
+## Results at a glance
 
-## Results and engineering lessons
+![Dijkstra shortest-path routing — reported data visualization](visual.svg)
 
-The extended network contains 139 cities. The reported Malmö–Kiruna search took 4.5 µs and explored 115 cities. The original reports do not establish an identical benchmark protocol for DFS and Dijkstra, so the timings should not be treated as controlled speedups.
+Chart redrawn from the original report’s numeric tables; no new benchmark was run.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### City representation
 
 ```c
 typedef struct city {
@@ -26,6 +28,8 @@ typedef struct city {
 } city;
 ```
 
+### Path record
+
 ```c
 typedef struct path {
     city *city;
@@ -34,16 +38,49 @@ typedef struct path {
 } path;
 ```
 
-### Understanding the implementation
+## Understanding the design
 
-These structures capture the city ID, its adjacency list and the predecessor/distance information for route reconstruction. The report describes the priority queue and settled-path array; it does not contain a full Dijkstra function.
+Numerical IDs allow direct indexing of settled-path records. The path structure stores the previous city, not the entire route. With nonnegative edge weights, expanding the shortest candidate and settling each city once yields optimal distances. The report describes the loop in prose, not a complete C function.
 
-## Original report (text edition)
+## Benchmark tables and analysis
 
-[Read the original report text](report.txt), pages 87–91 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+### Swedish routes (report table 1)
 
-## Evidence and scope
+| Origin | Destination | Travel (min) | Explored cities | Runtime (µs) |
+| --- | --- | --- | --- | --- |
+| Malmö | Lund | 13 | 2 | 0.4 |
+| Malmö | Göteborg | 153 | 19 | 1 |
+| Malmö | Stockholm | 273 | 35 | 1.3 |
+| Malmö | Sundsvall | 600 | 65 | 2.3 |
+| Malmö | Umeå | 790 | 83 | 2.8 |
+| Malmö | Kiruna | 1162 | 115 | 4.5 |
+| Göteborg | Stockholm | 211 | 38 | 1.3 |
+| Göteborg | Sundsvall | 515 | 57 | 2 |
+| Sundsvall | Umeå | 190 | 4 | 0.3 |
+| Umeå | Göteborg | 705 | 45 | 1.6 |
+| Göteborg | Umeå | 705 | 66 | 2.2 |
 
-Original report collection, pp. 87–91. [Dijkstra report notes](../reports/dijkstra.md) · [23 recorded benchmark rows](../benchmarks/dijkstra.csv).
+### European routes from Stockholm (report table 2)
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+| Destination | Travel (min) | Explored cities | Runtime (µs) |
+| --- | --- | --- | --- |
+| Oslo | 374 | 54 | 2.2 |
+| Copenhagen | 315 | 47 | 1.8 |
+| Hamburg | 591 | 59 | 2.2 |
+| Berlin | 696 | 65 | 2.2 |
+| Amsterdam | 895 | 81 | 2.5 |
+| Paris | 1048 | 92 | 2.8 |
+| London | 1068 | 94 | 3 |
+| Vienna | 1196 | 102 | 2.8 |
+| Prague | 955 | 85 | 2.8 |
+| Rome | 1609 | 124 | 3.3 |
+| Barcelona | 1462 | 118 | 3.2 |
+| Madrid | 1620 | 126 | 4.6 |
+
+## Engineering takeaway
+
+Search work depends on explored vertices and candidate paths. The standard binary-heap decrease-key bound is O((V+E) log V); duplicate-entry queues may instead incur O(E log E). The report gives the former bound, but exact queue implementation details are not fully available. DFS and Dijkstra measurements are not a controlled speedup comparison.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.

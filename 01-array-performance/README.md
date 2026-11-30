@@ -1,22 +1,24 @@
-# Array performance in C
+# Array performance and complexity
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**Benchmark design · O(1), O(n), O(n²)** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (4 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Benchmark random access, linear search and nested duplicate detection.
+## Overview
 
-## Implementation approach documented in the report
+Three experiments compare random indexed access, a sequential search and nested duplicate detection. Random indices and search keys are prepared before timing; the Windows performance counter measures repeated runs. The report retains the fastest measurement and normalizes by repetition count where applicable.
 
-Precompute random indices and search keys, time operations with the Windows performance counter, repeat measurements and retain the fastest trial as described in the report.
+## Results at a glance
 
-## Results and engineering lessons
+![Array performance and complexity — reported data visualization](visual.svg)
 
-Random access remained about 1.7–1.8 ns for 100–1,600 elements. Linear search rose from 153 ns at 100 elements to 9,310 ns at 6,400. Duplicate detection rose from 5,200 ns at 100 elements to 4,720,000 ns at 3,200. These trends illustrate O(1), O(n) and approximately O(n²) behavior.
+Chart redrawn from the original report’s numeric tables; no new benchmark was run.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Random access
 
 ```c
 for (int i = 0; i < loop; i++) {
@@ -24,16 +26,50 @@ for (int i = 0; i < loop; i++) {
 }
 ```
 
-### Understanding the implementation
+### Nested duplicate detection
 
-The loop accesses an array through pre-generated indices, separating random index generation from the measured operation. The report compares constant-time access with linear search and nested duplicate detection.
+```c
+for (int i = 0; i < n; i++) {
+    for (int j = i + 1; j < n; j++) {
+        if (array[i] == array[j]) {
+            break;
+        }
+    }
+}
+```
 
-## Original report (text edition)
+## Understanding the design
 
-[Read the original report text](report.txt), pages 1–4 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+The first loop does constant work per access; the second has up to n(n−1)/2 comparisons. The report illustrates growth patterns rather than claiming that every input produces the same number of comparisons. The displayed duplicate-detection fragment does not include a counter.
 
-## Evidence and scope
+## Benchmark tables and analysis
 
-Original report collection, pp. 1–4. [Foundations report notes](../reports/foundations.md).
+### Random access
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+| Array size | ns/access |
+| --- | --- |
+| 100 | 1.8 |
+| 200 | 1.7 |
+| 400 | 1.8 |
+| 800 | 1.7 |
+| 1600 | 1.7 |
+
+### Linear search and duplicate detection
+
+| Array size | Search (ns) | Duplicates (ns) |
+| --- | --- | --- |
+| 100 | 153 | 5200 |
+| 200 | 295 | 20300 |
+| 400 | 584 | 73500 |
+| 800 | 1160 | 296000 |
+| 1600 | 2320 | 1160000 |
+| 3200 | 4690 | 4720000 |
+| 6400 | 9310 | — |
+
+## Engineering takeaway
+
+Doubling input size approximately doubles the linear search time and quadruples duplicate-detection time. Random access is stable over the small arrays tested; cache effects at larger sizes are not established.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.

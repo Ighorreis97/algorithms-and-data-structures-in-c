@@ -1,22 +1,24 @@
 # Sorting algorithms
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**Selection · insertion · merge sort** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (7 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Compare selection sort, insertion sort and merge sort.
+## Overview
 
-## Implementation approach documented in the report
+Compares three sorting methods by input order, theoretical complexity, auxiliary memory and stability. The report measures selection sort on random input, insertion sort on random/sorted/reverse input, and plots merge sort against n log₂ n.
 
-Analyze time, auxiliary memory and stability. Test different input orders to observe the effect of existing order on insertion sort.
+## Results at a glance
 
-## Results and engineering lessons
+![Sorting algorithms — reported data visualization](visual.svg)
 
-At 100,000 elements, the report lists insertion sort times of 4,530 ms (random), 267 µs (sorted) and 9,140 ms (reverse). Selection sort remains quadratic regardless of input order; merge sort provides O(n log n) scaling with extra memory.
+Chart redrawn from the original report’s numeric tables; no new benchmark was run.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Selection sort
 
 ```c
 void selection_sort(int *a, int n) {
@@ -29,6 +31,8 @@ void selection_sort(int *a, int n) {
     }
 }
 ```
+
+### Insertion sort
 
 ```c
 void insertion_sort(int *a, int n) {
@@ -44,16 +48,65 @@ void insertion_sort(int *a, int n) {
 }
 ```
 
-### Understanding the implementation
+### Merge step
 
-Selection sort finds a minimum in the remaining region; insertion sort moves larger values to insert the current key. The report explains why input order matters for insertion sort and why merge sort uses extra memory.
+```c
+void merge(int *array, int *temp,
+           int left, int mid, int right) {
+    for (int i = left; i <= right; i++)
+        temp[i] = array[i];
+    int i = left;
+    int j = mid + 1;
+    for (int k = left; k <= right; k++) {
+        if (i > mid)
+            array[k] = temp[j++];
+        else if (j > right)
+            array[k] = temp[i++];
+        else if (temp[i] <= temp[j])
+            array[k] = temp[i++];
+        else
+            array[k] = temp[j++];
+    }
+}
+```
 
-## Original report (text edition)
+## Understanding the design
 
-[Read the original report text](report.txt), pages 16–22 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+Selection sort scans the remaining region regardless of order. Insertion sort shifts only larger elements, preserving order among equal values. Merge chooses the left element on equality, maintaining stability. The merge listing is the combine step, not the complete recursive sorter.
 
-## Evidence and scope
+## Benchmark tables and analysis
 
-Original report collection, pp. 16–22. [Foundations report notes](../reports/foundations.md).
+### Algorithm trade-offs
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+| Algorithm | Best | Worst | Auxiliary space | Stable? |
+| --- | --- | --- | --- | --- |
+| Selection | O(n²) | O(n²) | O(1) | No |
+| Insertion | O(n) | O(n²) | O(1) | Yes |
+| Merge | O(n log n) | O(n log n) | O(n) | Yes |
+
+### Insertion sort by input order
+
+| Elements | Random (ms) | Sorted (µs) | Reverse (ms) |
+| --- | --- | --- | --- |
+| 10000 | 46 | 27 | 90 |
+| 20000 | 180 | 55 | 360 |
+| 50000 | 1120 | 134 | 2270 |
+| 100000 | 4530 | 267 | 9140 |
+
+### Selection sort on random input
+
+| Elements | Time (ms) |
+| --- | --- |
+| 1000 | 1 |
+| 2000 | 4 |
+| 4000 | 16 |
+| 8000 | 67 |
+| 16000 | 261 |
+
+## Engineering takeaway
+
+Insertion sort is attractive for nearly sorted input; merge sort trades extra memory for predictable scaling. The original PDF includes the merge-sort n log₂ n plot; no raw numeric series is available for that plot.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.

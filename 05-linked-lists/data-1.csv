@@ -1,0 +1,6 @@
+Varied list size,First list varies (µs),Second list varies (µs)
+1000,1.4,11
+2000,2.8,11
+4000,5.4,12
+8000,11,15
+16000,26,18

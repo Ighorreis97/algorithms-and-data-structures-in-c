@@ -1,66 +1,74 @@
-# Linked lists in C
+# Linked lists and memory management
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**Pointers · ownership · locality** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (8 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Implement linked list operations and compare them with array-based structures.
+## Overview
 
-## Implementation approach documented in the report
+Implements singly linked cells with dynamic allocation, insertion, length, search, deletion and append. Benchmarks vary the first and second list sizes separately, then discuss array-copying and stack representations.
 
-Use dynamically allocated cells, pointers, traversal, removal and append; compare pointer relinking with copying array elements.
+## Results at a glance
 
-## Results and engineering lessons
+![Linked lists and memory management — reported data visualization](visual.svg)
 
-The append experiment reports growth with the length of the first list, while the length of the second list has little effect on relinking. Flexible allocation comes with traversal and locality trade-offs.
+Chart redrawn from the original report’s numeric tables; no new benchmark was run.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Node and list representation
 
 ```c
-int linked_length(linked *lnk) {
-    int count = 0;
-    cell *nxt = lnk->first;
-    while (nxt != NULL) {
-        count++;
-        nxt = nxt->tail;
-    }
-    return count;
-}
+struct cell {
+    int head;
+    struct cell *tail;
+};
+struct linked {
+    struct cell *first;
+    int size;
+};
 ```
+
+### Append by relinking
 
 ```c
 void append(struct linked *a, struct linked *b) {
     struct cell *nxt = a->first;
     struct cell *prv = NULL;
-
-     while (nxt != NULL) {
-         prv = nxt;
-         nxt = nxt->tail;
-     }
-
-     if (prv != NULL)
-
-
-prv->tail = b->first;
-      else
-          a->first = b->first;
-
-      b->first = NULL;
+    while (nxt != NULL) {
+        prv = nxt;
+        nxt = nxt->tail;
+    }
+    if (prv != NULL)
+        prv->tail = b->first;
+    else
+        a->first = b->first;
+    b->first = NULL;
 }
 ```
 
-### Understanding the implementation
+## Understanding the design
 
-Traversal follows links rather than array indices. The append routine transfers the second list by pointer relinking; its cost depends on traversing the first list.
+The first list must be traversed to reach its last cell; the second list is attached by changing pointers rather than copying elements. Clearing b->first transfers the node chain and avoids two owners freeing the same cells. The excerpt does not update the size fields, which would need consideration if these fields are used as invariants.
 
-## Original report (text edition)
+## Benchmark tables and analysis
 
-[Read the original report text](report.txt), pages 23–30 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+### Append benchmarks
 
-## Evidence and scope
+| Varied list size | First list varies (µs) | Second list varies (µs) |
+| --- | --- | --- |
+| 1000 | 1.4 | 11 |
+| 2000 | 2.8 | 11 |
+| 4000 | 5.4 | 12 |
+| 8000 | 11 | 15 |
+| 16000 | 26 | 18 |
 
-Original report collection, pp. 23–30. [Data structures report notes](../reports/data-structures.md).
+## Engineering takeaway
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+Linked-list append scales with the first list length in this design. An array append must allocate and copy both arrays. Actual timing depends on memory layout, allocation and workload.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.

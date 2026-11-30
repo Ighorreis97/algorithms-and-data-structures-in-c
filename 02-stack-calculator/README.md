@@ -1,44 +1,74 @@
 # HP-35-inspired stack calculator
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**LIFO · memory safety · RPN** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (5 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Implement an arithmetic calculator using Reverse Polish Notation.
+## Overview
 
-## Implementation approach documented in the report
+A stack-based calculator evaluates Reverse Polish Notation (RPN) using arithmetic operations. The report compares fixed capacity with dynamic growth by doubling the backing array, and discusses overflow, underflow and operand ordering.
 
-Compare fixed-capacity and dynamically growing stacks. The dynamic version doubles capacity when full. Evaluate arithmetic using operands on the stack, and consider overflow, underflow and memory allocation.
+## How it works
 
-## Results and engineering lessons
+![HP-35-inspired stack calculator — conceptual diagram](visual.svg)
 
-Arithmetic operations consume operands and push results. The fixed version has a capacity limit; resizing provides flexibility at the cost of copying. The report discusses how LIFO behavior structures computation.
+Conceptual illustration of the report's worked example or design; not measured data.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Fixed-capacity push
 
 ```c
 void push(stack *stk, int val) {
-     if (stk->top == stk->size) {
-         fprintf(stderr, "stack is full, cannot push\n");
-         return;
-     }
-     stk->array[stk->top] = val;
-     stk->top++;
+    if (stk->top == stk->size) {
+        fprintf(stderr, "stack is full, cannot push\n");
+        return;
+    }
+    stk->array[stk->top] = val;
+    stk->top++;
 }
 ```
 
-### Understanding the implementation
+### Subtraction branch
 
-The stack checks capacity before inserting a value. The report compares fixed capacity with dynamic allocation and explains operand order in reverse Polish notation.
+```c
+else if (strcmp(buffer, "-\n") == 0) {
+    int a = pop(stk);
+    int b = pop(stk);
+    push(stk, b-a);
+}
+```
 
-## Original report (text edition)
+## Understanding the design
 
-[Read the original report text](report.txt), pages 5–9 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+The top index identifies the next free position. A capacity check prevents writing beyond the array. For subtraction and division, popping the right operand before the left is essential. The report describes allocating a larger block, copying elements, freeing the old allocation and updating the pointer.
 
-## Evidence and scope
+## Behavior and analysis
 
-Original report collection, pp. 5–9. [Foundations report notes](../reports/foundations.md).
+### RPN example from the report
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+| Input / operation | Stack (bottom → top) |
+| --- | --- |
+| 4 2 3 | 4, 2, 3 |
+| * | 4, 6 |
+| 4 + | 4, 10 |
+| 4 * | 4, 40 |
+| + | 44 |
+| 2 - | 42 |
+
+### Design comparison
+
+| Design | Insertion | Trade-off |
+| --- | --- | --- |
+| Fixed array | O(1) if space exists | Capacity limit |
+| Dynamic array | Amortized O(1) with doubling | Occasional O(n) copy |
+
+## Engineering takeaway
+
+Correct stack semantics, bounds checks and operand order matter more than the size of the calculator. This report does not provide timing measurements.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. No new numerical benchmark is claimed.

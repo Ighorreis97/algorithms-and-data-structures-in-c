@@ -1,80 +1,73 @@
 # Hash tables and postal-code lookup
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**Collision handling · load · representation** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (7 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Evaluate alternative lookup structures using Swedish postal codes.
+## Overview
 
-## Implementation approach documented in the report
+Uses 9,675 Swedish postal-code records to compare linear and binary search, string versus integer keys, direct indexing, separate chaining and open addressing. Experiments vary the modulus and table capacity.
 
-Compare linear and binary search, direct indexing, separate chaining and open addressing; vary hash-table sizes and inspect collisions.
+## Results at a glance
 
-## Results and engineering lessons
+![Hash tables and postal-code lookup — reported data visualization](visual.svg)
 
-Direct indexing is fast but reserves space for the entire key range. Hashing balances lookup and memory use; collision behavior depends on table size, key distribution and occupancy.
+Chart redrawn from the original report’s numeric tables; no new benchmark was run.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Separate chaining node
 
 ```c
-area *lookup_linear(codes *postnr, char *zip) {
+typedef struct bucket {
+    area *value;
+    struct bucket *next;
+} bucket;
+```
 
-     /* scan the array sequentially */
-     for (int i = 0; i < postnr->n; i++) {
+### Linear probing insertion fragment
 
-          /* compare the current zip code with the target */
-          if (strcmp(postnr->areas[i].zip, zip) == 0)
-
-              /* return the matching entry */
-              return &postnr->areas[i];
-     }
-
-     /* return NULL if the zip code is not found */
-     return NULL;
+```c
+index = key % size;
+while (table[index] != EMPTY) {
+    index = (index + 1) % size;
 }
 ```
 
-```c
-area *binary_lookup(codes *postnr, char *zip) {
+## Understanding the design
 
-     /* define search interval */
-     int low = 0;
-     int high = postnr->n - 1;
+A modulus maps keys to slots. Chaining keeps colliding records in a linked list; linear probing advances to the next vacant slot. The probing fragment assumes a free slot exists, so a full-table termination or resize policy would be necessary in a complete implementation. Integer keys reduce comparison overhead; direct indexing trades memory for speed.
 
-     while (low <= high) {
+## Benchmark tables and analysis
 
-          /* check the middle element */
-          int mid = (low + high) / 2;
-          int cmp = strcmp(postnr->areas[mid].zip, zip);
+### Lookup by representation (report tables 1–2 and 6)
 
-          /* key found */
-          if (cmp == 0)
-              return &postnr->areas[mid];
+| Method | 11115 (µs) | 98499 (µs) |
+| --- | --- | --- |
+| Linear (string) | 0.006 | 34 |
+| Linear (integer) | 0.0008 | 4.5 |
+| Binary (string) | 0.08 | 0.11 |
+| Binary (integer) | 0.02 | 0.02 |
+| Direct indexing | 0.0006 | 0.0006 |
+| Bucket hashing | 0.0007 | 0.0007 |
+| Open addressing | 0.0006 | 0.09 |
 
-          /* adjust search interval */
-          if (cmp < 0)
-              low = mid + 1;
-          else
-              high = mid - 1;
-     }
+### Collision-handling workload
 
-/* zip code not found */
-    return NULL;
-}
-```
+| Table size | Chaining: average examined elements | Open addressing: average probes |
+| --- | --- | --- |
+| 10000 | 2.1 | 590 |
+| 12000 | 1.9 | 95 |
+| 15000 | 1.7 | 54 |
+| 20000 | 1.5 | 17 |
+| 30000 | 1.3 | 6 |
 
-### Understanding the implementation
+## Engineering takeaway
 
-These lookup routines establish sequential and binary-search baselines for the postal-code experiment. The report then compares direct indexing, separate chaining and open addressing, including collisions and memory trade-offs.
+A nearly full linear-probing table is sensitive to clustering. Direct indexing reserves 100,000 slots for a much smaller dataset; hashing balances capacity and expected lookup work. The original report contains additional collision distribution tables.
 
-## Original report (text edition)
+## Original documentation
 
-[Read the original report text](report.txt), pages 63–69 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
-
-## Evidence and scope
-
-Original report collection, pp. 63–69. [Data structures report notes](../reports/data-structures.md).
-
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.

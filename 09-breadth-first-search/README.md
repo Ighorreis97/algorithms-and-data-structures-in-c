@@ -1,70 +1,69 @@
-# Breadth-first search and lazy sequence
+# Breadth-first search and lazy traversal
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**FIFO frontier · traversal state** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (5 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Implement level-order tree traversal with resumable state.
+## Overview
 
-## Implementation approach documented in the report
+A queue stores pointers to binary-tree nodes rather than integers. A lazy sequence exposes one traversal step per call, preserving the frontier between requests. The report discusses how mutation affects queued pointers.
 
-Use a FIFO queue of nodes and a lazy sequence that returns one value at a time; retain traversal state between requests.
+## How it works
 
-## Results and engineering lessons
+![Breadth-first search and lazy traversal — conceptual diagram](visual.svg)
 
-Nodes are returned in level order without recomputing earlier steps. The report notes that modifying the tree while stored pointers are active can be unsafe.
+Conceptual illustration of the report's worked example or design; not measured data.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Stateful traversal step
 
 ```c
 int next(sequence *seq) {
-
-// if the sequence is invalid or empty, stop the traversal
     if (!seq || queue_is_empty(seq->q))
         return -1;
-
-    // remove the first node from the queue
     node *cur = dequeue(seq->q);
-
-    // schedule the left child for future processing
     if (cur->left)
         enqueue(seq->q, cur->left);
-
-    // schedule the right child for future processing
     if (cur->right)
         enqueue(seq->q, cur->right);
-
-    // return the value of the visited node
     return cur->value;
 }
 ```
 
+### Sequence initialization
+
 ```c
 sequence *create_sequence(node *tr) {
-
-    // allocate sequence and create empty queue
     sequence *seq = malloc(sizeof(sequence));
     seq->q = queue_create();
-
     if (tr != NULL)
-        enqueue(seq->q, tr);         // start by inserting the root
-
+        enqueue(seq->q, tr);
     return seq;
 }
 ```
 
-### Understanding the implementation
+## Understanding the design
 
-The queue holds the pending frontier. Each call processes one node and enqueues its children, allowing traversal to pause without restarting; the report also discusses mutation and pointer lifetime.
+Children join the back of the FIFO queue, so existing frontier nodes are processed first. A call to next advances traversal without restarting. The sentinel -1 could collide with a valid node value if arbitrary integers are permitted; deleting a queued node can leave a dangling pointer, as the report notes.
 
-## Original report (text edition)
+## Behavior and analysis
 
-[Read the original report text](report.txt), pages 58–62 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+### Traversal properties
 
-## Evidence and scope
+| Property | Behavior |
+| --- | --- |
+| Order | Level by level |
+| Time for complete tree traversal | O(n) |
+| Auxiliary space | O(w), tree width; O(n) worst case |
+| Pause/resume | Pending nodes stay in the queue |
 
-Original report collection, pp. 58–62. [Data structures report notes](../reports/data-structures.md).
+## Engineering takeaway
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+The queue controls traversal order and exposes an incremental interface. The report has a hand-drawn tree and a worked example, not benchmark timings.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. No new numerical benchmark is claimed.

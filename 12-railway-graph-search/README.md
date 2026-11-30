@@ -1,22 +1,24 @@
-# Weighted railway graph and DFS
+# Railway routing with recursive DFS
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**Weighted graphs · cycle detection · pruning** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (9 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Find minimum travel times in a railway graph.
+## Overview
 
-## Implementation approach documented in the report
+Models railway connections from CSV as a bidirectional weighted graph with linked adjacency lists and hash-based city lookup. The implementation progresses from a fixed travel bound to current-path cycle detection and a dynamic bound based on the best route found.
 
-Build weighted adjacency lists from CSV, resolve city names through a chained hash table, and refine recursive search using cycle detection and a dynamic upper bound.
+## Results at a glance
 
-## Results and engineering lessons
+![Railway routing with recursive DFS — reported data visualization](visual.svg)
 
-The report records Malmö–Stockholm at 273 minutes and 0.04 ms average runtime. For Malmö–Kiruna, it records a 1,162-minute route and 60 ms / 70 ms in different sections. Repeated exploration motivates a more efficient approach.
+Chart redrawn from the original report’s numeric tables; no new benchmark was run.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Adjacency-list insertion
 
 ```c
 void connect(city *src, city *dst, int dist) {
@@ -28,62 +30,69 @@ void connect(city *src, city *dst, int dist) {
 }
 ```
 
+### Cycle detection
+
 ```c
 int loop(city **path, int k, city *next) {
-
-     // check all cities currently in the path
-     for(int i = 0; i < k; i++) {
-         if(path[i] == next)
-             return 1; // city already visited (loop detected)
-     }
-
-     return 0; // city not in path
+    for(int i = 0; i < k; i++) {
+        if(path[i] == next)
+            return 1; // city already visited (loop detected)
+    }
+    return 0; // city not in path
 }
 ```
 
+### Recursive shortest path with loop detection
+
 ```c
 int shortest_path(city *from, city *to, city **path, int k) {
-
     if (from == to)
-        return 0; // destination reached
-
-    path[k] = from; // add current city to path
-
+        return 0;
+    path[k] = from;
     int sofar = -1;
     conn *nxt = from->connections;
-
     while (nxt != NULL) {
-
-         // only continue if the next city is not already in the path
-         if (!loop(path, k + 1, nxt->dst)) {
-
-              int d = shortest_path(nxt->dst, to, path, k + 1);
-
-              if (d >= 0) {
-                  int total = d + nxt->dist;
-
-                   if (sofar == -1 || total < sofar)
-                       sofar = total; // update shortest distance
-              }
-         }
-
-         nxt = nxt->next;
+        if (!loop(path, k + 1, nxt->dst)) {
+            int d = shortest_path(nxt->dst, to, path, k + 1);
+            if (d >= 0) {
+                int total = d + nxt->dist;
+                if (sofar == -1 || total < sofar)
+                    sofar = total;
+            }
+        }
+        nxt = nxt->next;
     }
-
     return sofar;
 }
 ```
 
-### Understanding the implementation
+## Understanding the design
 
-The adjacency list stores weighted outgoing connections. The loop check prevents revisiting a city already on the current recursive path. The report adds dynamic upper-bound pruning and measures how repeated exploration limits scalability.
+The graph stores outgoing neighbors and edge weights. The recursion accumulates the shortest feasible distance through each branch while excluding cities already on the path. A dynamic upper bound reduces work but does not eliminate repeated exploration. The report also handles Swedish city names through UTF-8 conversion of Windows wide-character arguments.
 
-## Original report (text edition)
+## Benchmark tables and analysis
 
-[Read the original report text](report.txt), pages 78–86 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+### Routes from Malmö (report table 2)
 
-## Evidence and scope
+| Destination | Travel time (min) | Runtime (ms) |
+| --- | --- | --- |
+| Göteborg | 153 | 0.01 |
+| Stockholm | 273 | 0.04 |
+| Sundsvall | 600 | 2.2 |
+| Umeå | 790 | 11 |
+| Kiruna | 1162 | 70 |
 
-Original report collection, pp. 78–86. [Graph search report notes](../reports/graph-search.md).
+### Direction-sensitive route search (report table 1)
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+| Route | Travel time (min) | Runtime (ms) |
+| --- | --- | --- |
+| Umeå → Göteborg | 705 | 0.1 |
+| Göteborg → Umeå | 705 | 3.1 |
+
+## Engineering takeaway
+
+The order of graph exploration affects runtime even when the shortest distance is identical. The report gives both 60 ms and 70 ms for Malmö–Kiruna in separate sections; table 2 is plotted here. See the Dijkstra project for the next design.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.

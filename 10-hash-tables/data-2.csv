@@ -1,0 +1,6 @@
+Table size,Chaining: average examined elements,Open addressing: average probes
+10000,2.1,590
+12000,1.9,95
+15000,1.7,54
+20000,1.5,17
+30000,1.3,6

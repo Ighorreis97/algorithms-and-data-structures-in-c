@@ -1,47 +1,70 @@
 # Dynamic circular queue
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**Circular indexing · amortized cost** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (5 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Implement a resizable FIFO buffer using wrap-around indexing.
+## Overview
 
-## Implementation approach documented in the report
+An array-based FIFO queue uses front and rear indices, modular arithmetic, a reserved empty slot, and capacity doubling. The report explains full/empty detection and resizing when stored values wrap around the end of the array.
 
-Use modulo arithmetic for the front and rear indices, reserve an unused slot to distinguish full from empty, and copy logical FIFO order when resizing.
+## How it works
 
-## Results and engineering lessons
+![Dynamic circular queue — conceptual diagram](visual.svg)
 
-Normal operations update indices in O(1). Resizing is O(n); with geometric growth, insertion has amortized O(1) cost. Correct handling of wrap-around prevents overwriting active elements.
+Conceptual illustration of the report's worked example or design; not measured data.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Enqueue with capacity check
 
 ```c
 void enqueue(queue *q, int x) {
-
-     if ((q->rear + 1) % q->length == q->front) {
-         resize(q);
-     }
-
-
-
-q->data[q->rear] = x;
-     q->rear = (q->rear + 1) % q->length;
+    if ((q->rear + 1) % q->length == q->front) {
+        resize(q);
+    }
+    q->data[q->rear] = x;
+    q->rear = (q->rear + 1) % q->length;
 }
 ```
 
-### Understanding the implementation
+### Preserve FIFO order during resize
 
-Modulo indexing keeps positions inside the backing array; when the next rear position meets front, the queue must resize before writing. The report explains how wrapped elements are copied in logical order.
+```c
+int size = (q->rear - q->front + q->length) % q->length;
+for (int i = 0; i < size; i++) {
+    new_data[i] = q->data[(q->front + i) % q->length];
+}
+```
 
-## Original report (text edition)
+## Understanding the design
 
-[Read the original report text](report.txt), pages 37–41 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+One unused slot distinguishes an empty queue (front == rear) from a full queue (next rear == front). Copying starts at the logical front rather than index zero. After copying, the old array is freed and front/rear reset. The report's resize function is a partial listing; allocation and failure handling are not included here.
 
-## Evidence and scope
+## Behavior and analysis
 
-Original report collection, pp. 37–41. [Data structures report notes](../reports/data-structures.md).
+### Operation complexity
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+| Operation | Cost |
+| --- | --- |
+| Enqueue (no resize) | O(1) |
+| Dequeue | O(1) |
+| Resize | O(n) |
+| Enqueue with geometric growth | Amortized O(1) |
+
+### Wrapped example from the report
+
+| State | Array positions | front | rear |
+| --- | --- | --- | --- |
+| Before resize | C D _ _ A B | 4 | 2 |
+| After resize | A B C D _ _ _ _ | 0 | 4 |
+
+## Engineering takeaway
+
+A ring buffer reuses space without shifting elements. Resizing costs O(n), but geometric growth spreads the cost across insertions. The report includes no measured benchmark table.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. No new numerical benchmark is claimed.

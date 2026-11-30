@@ -1,81 +1,87 @@
 # Heaps and priority queues
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**Priority ordering · heap layout** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (8 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Compare priority queue implementations and memory layout.
+## Overview
 
-## Implementation approach documented in the report
+Compares sorted and unsorted linked lists, linked heaps, array heaps and a binary search tree used as a priority queue. Smaller values represent higher priority. The report also compares increasing the root priority value and sinking it with remove-and-add.
 
-Evaluate sorted and unsorted lists, linked-tree heaps and array heaps. Study bubble-up and sink operations and their logarithmic costs.
+## Results at a glance
 
-## Results and engineering lessons
+![Heaps and priority queues — reported data visualization](visual.svg)
 
-At n=65,535 the report records linked add/remove of 9,100/9,400 µs and array add/remove of 970/4,700 µs. These are reported benchmark measurements, not independently established single-operation latencies. Array storage can benefit locality and reduce pointer overhead.
+Chart redrawn from the original report’s numeric tables; no new benchmark was run.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Linked min-heap root update and sink
 
 ```c
 int push(heap *hp, int incr) {
-
-    /* if the heap is empty nothing needs to be done */
     if (hp == NULL || hp->root == NULL)
         return 0;
-
     node *cur = hp->root;
-
-    /* increase the value of the root element */
     cur->value += incr;
-
     int depth = 0;
-
     while (1) {
-
-          /* assume current node has the smallest value */
-          node *smallest = cur;
-
-          /* compare with left child */
-          if (cur->left && cur->left->value < smallest->value)
-              smallest = cur->left;
-
-          /* compare with right child */
-          if (cur->right && cur->right->value < smallest->value)
-
-
-smallest = cur->right;
-
-         /* if heap property holds we stop */
-         if (smallest == cur)
-             break;
-
-         /* swap values with the child that has higher priority */
-         int tmp = cur->value;
-         cur->value = smallest->value;
-         smallest->value = tmp;
-
-         /* continue pushing the element downward */
-         cur = smallest;
-         depth++;
-     }
-
-     /* return the number of levels the element moved */
-     return depth;
+        node *smallest = cur;
+        if (cur->left && cur->left->value < smallest->value)
+            smallest = cur->left;
+        if (cur->right && cur->right->value < smallest->value)
+            smallest = cur->right;
+        if (smallest == cur)
+            break;
+        int tmp = cur->value;
+        cur->value = smallest->value;
+        smallest->value = tmp;
+        cur = smallest;
+        depth++;
+    }
+    return depth;
 }
 ```
 
-### Understanding the implementation
+## Understanding the design
 
-The report's linked-heap push operation moves down the tree while restoring priority ordering. The report compares lists and heaps, and linked versus array storage; the excerpt is only one part of the implementation.
+For a nonnegative increment, increasing the minimum may violate heap order below the root. Repeatedly exchanging with the smaller child restores it and records the descent depth. Array heaps represent children as 2i+1 and 2i+2, avoiding linked-node pointers. This push function updates an existing root; it is not insertion.
 
-## Original report (text edition)
+## Benchmark tables and analysis
 
-[Read the original report text](report.txt), pages 70–77 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+### Priority queue complexity
 
-## Evidence and scope
+| Structure | Insert | Remove minimum |
+| --- | --- | --- |
+| Unsorted list | O(1) | O(n) |
+| Sorted list | O(n) | O(1) |
+| Linked heap | O(log n) | O(log n) |
+| Array heap | O(log n) | O(log n) |
 
-Original report collection, pp. 70–77. [Data structures report notes](../reports/data-structures.md).
+### Linked versus array heaps (report table 5)
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+| n | Linked add (µs) | Linked remove (µs) | Array add (µs) | Array remove (µs) |
+| --- | --- | --- | --- | --- |
+| 1023 | 94 | 98 | 11 | 44 |
+| 4095 | 440 | 450 | 56 | 230 |
+| 16383 | 1900 | 1800 | 210 | 980 |
+| 65535 | 9100 | 9400 | 970 | 4700 |
+
+### Root update experiment (report tables 2 and 4)
+
+| n | Linked push (µs) | Linked remove+add (µs) | Array push (µs) | Array remove+add (µs) |
+| --- | --- | --- | --- | --- |
+| 127 | 460 | 1850 | 650 | 700 |
+| 255 | 380 | 2640 | 610 | 770 |
+| 511 | 430 | 2520 | 690 | 850 |
+| 1023 | 520 | 2370 | 760 | 920 |
+
+## Engineering takeaway
+
+The reported array heap is faster in the add/remove experiment, consistent with reduced pointer overhead and improved locality. In the separate root-update experiment, the linked push can be faster than array push; the workload matters.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.

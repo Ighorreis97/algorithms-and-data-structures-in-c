@@ -1,0 +1,5 @@
+n,Linked push (µs),Linked remove+add (µs),Array push (µs),Array remove+add (µs)
+127,460,1850,650,700
+255,380,2640,610,770
+511,430,2520,690,850
+1023,520,2370,760,920

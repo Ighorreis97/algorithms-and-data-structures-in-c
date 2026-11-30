@@ -1,0 +1,8 @@
+Method,11115 (µs),98499 (µs)
+Linear (string),0.006,34
+Linear (integer),0.0008,4.5
+Binary (string),0.08,0.11
+Binary (integer),0.02,0.02
+Direct indexing,0.0006,0.0006
+Bucket hashing,0.0007,0.0007
+Open addressing,0.0006,0.09

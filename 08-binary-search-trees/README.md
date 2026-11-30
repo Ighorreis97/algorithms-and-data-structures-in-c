@@ -1,72 +1,83 @@
-# Binary search trees
+# Binary search trees and tree shape
 
-ID1021 — Algorithms and Data Structures, KTH Royal Institute of Technology, 2026.
+**Recursion · lookup · traversal** · ID1021, KTH Royal Institute of Technology · 2026
 
-## Objective
+[Full original PDF report (8 pages)](report.pdf) · [Portfolio index](../README.md)
 
-Investigate tree shape, lookup and traversal.
+## Overview
 
-## Implementation approach documented in the report
+Examines dynamically allocated binary search trees with recursive and iterative insertion, lookup, cleanup and in-order traversal. Random versus sorted insertion creates different tree shapes; each test performs ten lookups per inserted element.
 
-Compare random and sorted insertion, recursive and iterative insertion, and in-order traversal with an explicit stack.
+## Results at a glance
 
-## Results and engineering lessons
+![Binary search trees and tree shape — reported data visualization](visual.svg)
 
-At 16,000 elements the report records tree heights of 33 (random) and 16,000 (sorted), with aggregate lookup timings of 3.2 ms and 4,260 ms respectively. The experiment used ten lookups per inserted element. A duplicate copy of this report occurs on pp. 50–57 and is not counted as another project.
+Chart redrawn from the original report’s numeric tables; no new benchmark was run.
 
-## Code from the original report
+## Implementation excerpts
 
-Selected C listings transcribed from the report; these are excerpts, not complete buildable programs. Whitespace may reflect PDF extraction.
+Selected C listings transcribed from the original PDF, with formatting and occasional comment shortening for readability. They are not complete standalone programs; supporting types, headers and functions may be absent.
+
+### Iterative lookup
 
 ```c
 bool lookup(tree *tr, int value) {
-
-    // Start from the root of the tree
     node *cur = tr->root;
-
-    // Continue while there are nodes to examine
     while (cur != NULL) {
-
-         // If the value matches, the search is successful
-         if (value == cur->value)
-             return true;
-
-         // Move left or right depending on the comparison
-         if (value < cur->value)
-             cur = cur->left;
-         else
-             cur = cur->right;
+        if (value == cur->value)
+            return true;
+        if (value < cur->value)
+            cur = cur->left;
+        else
+            cur = cur->right;
     }
-
-    // If we reach NULL, the value was not found
     return false;
-
-
 }
 ```
 
+### Recursive in-order traversal
+
 ```c
 static void print_inorder(node *nd) {
-
     if (nd == NULL)
         return;
-
     print_inorder(nd->left);
     printf("%d ", nd->value);
     print_inorder(nd->right);
 }
 ```
 
-### Understanding the implementation
+### Post-order deallocation
 
-Lookup chooses a branch using the current key; in-order traversal visits left, node and right. The measured height difference explains why an unbalanced tree can lose logarithmic lookup behavior.
+```c
+void free_node(node *nd) {
+    if (nd == NULL) return;
+    free_node(nd->left);
+    free_node(nd->right);
+    free(nd);
+}
+```
 
-## Original report (text edition)
+## Understanding the design
 
-[Read the original report text](report.txt), pages 42–49 of the collected PDF. The text edition retains extracted prose, code and numeric tables; figures and original visual layout are not reproduced. Some symbols and formatting may be affected by extraction.
+Lookup follows the ordering invariant, so its work depends on height h, not just n. In-order traversal returns values in sorted order. Post-order deallocation frees children before parents. Iterative insertion avoids deep recursive calls; recursive traversal can still consume O(h) stack space.
 
-## Evidence and scope
+## Benchmark tables and analysis
 
-Original report collection, pp. 42–49. [Data structures report notes](../reports/data-structures.md).
+### Random versus sorted insertion
 
-This directory documents completed coursework from the original reports. It includes extracted report text and selected code excerpts, but not the complete runnable C files or original PDF; reported measurements have not been independently repeated.
+| n | Random lookup (ms) | Random height | Sorted lookup (ms) | Sorted height |
+| --- | --- | --- | --- | --- |
+| 1000 | 0.1 | 22 | 14 | 1000 |
+| 2000 | 0.4 | 25 | 61 | 2000 |
+| 4000 | 0.7 | 28 | 244 | 4000 |
+| 8000 | 1.5 | 30 | 975 | 8000 |
+| 16000 | 3.2 | 33 | 4260 | 16000 |
+
+## Engineering takeaway
+
+At 16,000 elements, the reported heights are 33 and 16,000 respectively. A plain BST offers O(h) lookup: logarithmic if balanced, linear in the degenerate case. The timing measures a workload, not one lookup.
+
+## Original documentation
+
+[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. CSV files in this folder contain transcribed table data for further exploration.
