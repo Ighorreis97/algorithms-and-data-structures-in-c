@@ -2,7 +2,7 @@
 
 **LIFO · memory safety · RPN** · ID1021, KTH Royal Institute of Technology · 2026
 
-[Full original PDF report (5 pages)](report.pdf) · [Portfolio index](../README.md)
+[Full original PDF report (5 pages)](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/02-stack-calculator/report.pdf) · [Portfolio index](../README.md)
 
 ## Overview
 
@@ -71,4 +71,6 @@ Correct stack semantics, bounds checks and operand order matter more than the si
 
 ## Original documentation
 
-[Read the original academic report](report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. No new numerical benchmark is claimed.
+The PDF links open the original file directly, bypassing GitHub's document preview. If your browser downloads it, open it in your PDF viewer.
+
+[Read the original academic report](https://raw.githubusercontent.com/Ighorreis97/railway-routing/main/02-stack-calculator/report.pdf) for the full reasoning, original code listings, figures and experiment descriptions. Reported measurements are historical and have not been independently reproduced. No new numerical benchmark is claimed.
