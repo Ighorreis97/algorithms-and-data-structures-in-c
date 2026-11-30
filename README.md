@@ -4,7 +4,7 @@ A portfolio of 13 C programming and algorithm experiments completed during ID102
 
 The work demonstrates progression from array operations and memory management to data structures, benchmarking, graph modeling and shortest-path routing. The flagship project models a railway network and compares recursive search with a priority-queue-based Dijkstra implementation.
 
-**Repository status:** Technical documentation and historical benchmark data from completed coursework. Original runnable C source files and PDFs are not included yet; the notes are not new implementations or independently reproduced measurements.
+**Repository status:** Technical documentation and historical benchmark data from completed coursework. Each project includes its original report's extracted text and selected C listings with an explanation. Complete original runnable C source files and original PDFs are not included; these are not new implementations or independently reproduced measurements.
 
 ## Project index
 
@@ -23,6 +23,24 @@ The work demonstrates progression from array operations and memory management to
 | [Heaps and priority queues](11-heaps-and-priority-queues/README.md) | Compare priority queue implementations and memory layout. | 70–77 |
 | [Weighted railway graph and DFS](12-railway-graph-search/README.md) | Find minimum travel times in a railway graph. | 78–86 |
 | [Dijkstra shortest-path routing](13-dijkstra/README.md) | Improve shortest-path search using a priority queue. | 87–91 |
+
+## Read the original reports
+
+All 13 distinct reports are available as text editions. Each project README contains selected original C code and explains the design, execution behavior and relevant performance trade-offs. The original reports retain the experimental reasoning; the duplicate binary-search-tree report is included only once. Original PDF figures and layout are not available in the text editions.
+
+- [array performance — report text](01-array-performance/report.txt)
+- [stack calculator — report text](02-stack-calculator/report.txt)
+- [searching — report text](03-searching/report.txt)
+- [sorting — report text](04-sorting/report.txt)
+- [linked lists — report text](05-linked-lists/report.txt)
+- [queues — report text](06-queues/report.txt)
+- [circular queues — report text](07-circular-queues/report.txt)
+- [binary search trees — report text](08-binary-search-trees/report.txt)
+- [breadth first search — report text](09-breadth-first-search/report.txt)
+- [hash tables — report text](10-hash-tables/report.txt)
+- [heaps and priority queues — report text](11-heaps-and-priority-queues/report.txt)
+- [railway graph search — report text](12-railway-graph-search/report.txt)
+- [dijkstra — report text](13-dijkstra/report.txt)
 
 ## Technical competencies
 
@@ -53,4 +71,4 @@ The [report collection](reports/README.md) organizes the technical summaries by 
 
 ## Academic context
 
-Ighor Halmenschlager Reis — KTH Royal Institute of Technology. Individual academic work documented for a first engineering internship or summer-job portfolio. Source files and original reports may be added when available and authorized for publication.
+Ighor Halmenschlager Reis — KTH Royal Institute of Technology. Individual academic work documented for a first engineering internship or summer-job portfolio. Complete source files and original PDF editions may be added when available and authorized for publication.

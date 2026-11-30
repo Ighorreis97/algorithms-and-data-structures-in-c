@@ -1,0 +1,398 @@
+Railway graph search — text extracted from the original ID1021 report
+Original PDF pages 78–86. Figures and original visual layout are not included.
+This text edition is not a standalone source-code distribution.
+
+--- Original PDF page 78 ---
+
+Graphs in C
+            Shortest Paths in a Train Network
+                    Ighor Halmenschlager Reis
+           ID1021 VT26 – Algorithms and Data Structures
+
+                               Spring 2026
+
+
+Introduction
+A graph is a data structure composed of nodes (vertices) connected by edges.
+Graphs are commonly used to represent networks such as road systems,
+communication networks, or transportation systems.
+    In this assignment, the Swedish railway network is modeled as a graph
+where each city represents a node and each train connection represents an
+edge. Every connection has an associated weight corresponding to the travel
+time in minutes.
+    The goal of the assignment is to construct the graph from a CSV file
+that describes the railway connections and to implement a depth-first search
+algorithm that finds the shortest travel time between two cities.
+
+
+Graph Representation
+The graph is represented using two structures: city and connection. A
+city stores the city name and its outgoing connections, while a connection
+stores a destination city, the travel time, and a pointer to the next con-
+nection. Connections are stored as linked lists attached to each city, which
+makes it efficient to iterate through all directly connected neighbors.
+
+typedef struct conn {
+    city *dst;
+    int dist;
+    struct conn *next;
+} conn;
+
+typedef struct city {
+    char *name;
+    conn *connections;
+    struct city *next;
+
+--- Original PDF page 79 ---
+
+} city;
+
+   To insert a connection into the adjacency list of a city, the following
+procedure is used.
+
+void connect(city *src, city *dst, int dist) {
+    conn *c = malloc(sizeof(conn)); // allocate new connection
+    c->dst = dst; // destination city
+    c->dist = dist; // distance of the connection
+    c->next = src->connections; // link to existing connections
+    src->connections = c; // insert at list head
+}
+
+    This function creates a new connection and inserts it at the front of the
+linked list of outgoing connections for the source city.
+
+
+City Lookup Using Hashing
+To efficiently locate cities by name, the graph uses a hash table. The hash
+function maps a city name to an index in the table.
+
+int hash(char *name, int mod) {
+    int h = 0;
+    int i = 0;
+    unsigned char c;
+
+    while((c = name[i]) != 0) {
+        h = (h*31 + c) % mod;
+        i++;
+    }
+
+    return h;
+}
+
+    The variable c is declared as unsigned char to avoid negative character
+values, which is important when handling names with non-ASCII characters.
+    The lookup procedure either returns the existing city structure or creates
+a new one if the city is not already present.
+
+city *lookup(city **table, char *name) {
+    int h = hash(name, MOD);
+    city *c = table[h];
+
+    while (c != NULL) {
+        if (strcmp(c->name, name) == 0)
+
+--- Original PDF page 80 ---
+
+return c;
+         c = c->next;
+    }
+
+    city *new = malloc(sizeof(city));
+    new->name = strdup(name);
+    new->connections = NULL;
+    new->next = table[h];
+    table[h] = new;
+
+    return new;
+}
+
+     In this implementation, the hash table uses separate chaining with linked
+lists. Each table position stores a linked list of cities whose names produce
+the same hash value. The main advantage of this design is that insertion is
+simple, and collisions are handled naturally without extra searching. It also
+fits well with the linked-list representation already used for connections.
+     An alternative would have been open addressing, where collisions are
+resolved by searching for another free position in the array. Open address-
+ing may use less memory and can have good cache locality, but insertion
+and lookup become more sensitive to clustering and table load. For this
+assignment, separate chaining is a convenient choice because the graph is
+relatively small and any collisions can be handled in a straightforward way
+without significantly affecting performance.
+     In practice, collisions did occur in the hash table. With a table size
+of 211 and 52 inserted cities, 47 buckets were used and 5 collisions were
+recorded. The longest chain had length 3. This indicates that the hash
+function distributed the city names fairly evenly for this dataset.
+
+
+Building the Graph
+The railway network is described in a CSV file where each row has the form
+from,to,minutes. For every row, the program first looks up the source
+city and destination city in the hash table, creating them if necessary. A
+connection is then added between the two cities with the corresponding
+travel time. Since train connections are bidirectional, each connection is
+inserted in both directions.
+
+city *src = lookup(trains, src_name);
+city *dst = lookup(trains, dst_name);
+
+connect(src, dst, dist);
+connect(dst, src, dist);
+
+--- Original PDF page 81 ---
+
+Once all rows have been processed, the graph is fully constructed and
+ready to be searched.
+
+
+Shortest Path
+To find the shortest path between two cities, the first version of the program
+uses a recursive depth-first search. The algorithm explores possible routes
+and keeps track of the shortest travel time found so far.
+
+int shortest(city *from, city *to, int left) {
+
+    if (from == to)
+        return 0; // reached destination
+
+    int sofar = -1; // best distance found so far
+
+    conn *nxt = from->connections; // first outgoing connection
+
+    // iterate through all connections
+    while(nxt != NULL) {
+
+         // only explore if distance fits limit
+         if (nxt->dist <= left) {
+
+              // recursive search
+              int d = shortest(nxt->dst, to, left - nxt->dist);
+
+              if (d >= 0) { // valid path found
+
+                   // total distance through this edge
+                   int total = d + nxt->dist;
+
+                   if (sofar == -1 || total < sofar)
+                       sofar = total; // update shortest distance
+              }
+         }
+
+         nxt = nxt->next; // move to next connection
+    }
+
+    return sofar; // return shortest path or -1 if none found
+}
+
+   A maximum travel limit is used in this first version to prevent the search
+from continuing indefinitely through cycles in the graph.
+
+--- Original PDF page 82 ---
+
+To test the implementation, a main program loads the railway map, reads
+the source city, destination city, and maximum limit from the command line,
+and measures how long the shortest-path search takes.
+
+
+Program Execution
+The main program first loads the railway network from the CSV file and
+constructs the graph representation. After the graph has been built, the
+program performs shortest-path searches between cities.
+   Two execution modes are supported:
+
+    • A single shortest-path query between two cities.
+    • A benchmark mode that evaluates several predefined routes.
+
+    In benchmark mode, each route is executed multiple times and the av-
+erage runtime of the search algorithm is recorded.
+    To correctly handle Swedish characters such as Malmö, Göteborg, and
+Umeå, the Windows wide-character interface (wmain) is used together with
+UTF-8 conversion. On Windows, command-line arguments are provided
+as wide-character strings (wchar t), which allows the program to represent
+characters outside the ASCII range. These strings are converted to UTF-
+8 before being used in the program so that city names can be processed
+correctly during hashing and string comparisons.
+    Runtime measurements are obtained using the high-resolution timer
+QueryPerformanceCounter().
+
+
+Loop Detection
+Since the railway network contains cycles, the recursive search could revisit
+cities repeatedly and explore the same paths multiple times. To prevent this,
+the algorithm keeps an array representing the current path. Before exploring
+a connection, it checks whether the destination city already appears in the
+path. If so, the branch is aborted.
+
+int loop(city **path, int k, city *next) {
+
+     // check all cities currently in the path
+     for(int i = 0; i < k; i++) {
+         if(path[i] == next)
+             return 1; // city already visited (loop detected)
+     }
+
+     return 0; // city not in path
+}
+
+--- Original PDF page 83 ---
+
+This simple check prevents cycles and significantly reduces the number
+of recursive calls.
+
+
+Shortest Path with Loop Detection
+To find the shortest path between two cities, the program uses a recursive
+depth-first search (DFS). The algorithm explores possible routes and keeps
+track of the shortest travel time discovered during the search.
+
+int shortest_path(city *from, city *to, city **path, int k) {
+
+    if (from == to)
+        return 0; // destination reached
+
+    path[k] = from; // add current city to path
+
+    int sofar = -1;
+    conn *nxt = from->connections;
+
+    while (nxt != NULL) {
+
+         // only continue if the next city is not already in the path
+         if (!loop(path, k + 1, nxt->dst)) {
+
+              int d = shortest_path(nxt->dst, to, path, k + 1);
+
+              if (d >= 0) {
+                  int total = d + nxt->dist;
+
+                   if (sofar == -1 || total < sofar)
+                       sofar = total; // update shortest distance
+              }
+         }
+
+         nxt = nxt->next;
+    }
+
+    return sofar;
+}
+
+    With this modification, the search no longer requires an externally de-
+fined maximum limit to prevent infinite recursion. Instead, cycles are de-
+tected directly during the traversal, making the algorithm more robust and
+reducing the number of explored paths.
+
+--- Original PDF page 84 ---
+
+Dynamic Maximum Path
+Even with loop detection, the recursive search may still explore many paths
+that are already worse than the optimal solution. To reduce this unnecessary
+work, a dynamic maximum path is introduced. Initially, no upper bound
+is known, but once the algorithm finds a valid path to the destination, its
+length becomes the current maximum. During the search, any partial path
+that already exceeds this value can be abandoned immediately.
+
+if (max != -1 && dist >= max)
+    return -1; // stop if current path is worse than best
+
+// recursive search from next city
+int d = shortest_path(nxt->dst, to, path, k+1);
+
+if (d >= 0) { // valid path to destination found
+
+    // total distance through this connection
+    int total = d + nxt->dist;
+
+    if (max == -1 || total < max)
+        max = total;   // update best path found
+}
+
+   This pruning significantly reduces the search space and improves run-
+time, especially for longer routes.
+
+
+Benchmark Experiments
+To evaluate the behavior of the algorithm, nine routes in the railway network
+were tested. For each route, the program computes the shortest travel time
+and measures the execution time required to find the path. Each experiment
+was repeated 1000 times and the average runtime was recorded.
+
+--- Original PDF page 85 ---
+
+Route                       Shortest path (min)    Runtime (ms)
+      Malmö → Göteborg          153                    0.01
+      Sundsvall → Umeå           190                    0.006
+      Göteborg → Stockholm       211                    0.02
+      Malmö → Stockholm          273                    0.04
+      Stockholm → Sundsvall       327                    0.10
+      Stockholm → Umeå           517                    0.60
+      Göteborg → Sundsvall       515                    1.00
+      Umeå → Göteborg           705                    0.100
+      Göteborg → Umeå           705                    3.100
+
+     Table 1: Average benchmark results for the shortest-path search.
+
+    The results show that runtime does not depend only on the length of the
+shortest path, but also on the order in which the graph is explored. In some
+cases the program quickly finds a good route in one direction but explores
+many unnecessary alternatives in the opposite direction before reaching the
+same result.
+    A longer test was also performed for the route from Malmö to Kiruna.
+This route is useful because it forces the algorithm to explore many alter-
+natives. With loop detection and dynamic maximum pruning, the search
+becomes more manageable than in the original version, since branches that
+already exceed the best path found so far can be abandoned early. The
+shortest travel time found for Malmö → Kiruna was 1162 minutes, with an
+average runtime of 60 ms.
+
+
+Complexity Discussion
+The initial depth-first solution is simple to implement, but its performance is
+poor because it may explore a very large number of possible paths. The first
+version is especially problematic because it can revisit cities and therefore
+depends on an externally chosen maximum limit to stop the recursion.
+    The loop-detection version is more robust since it avoids infinite cycles,
+but it may still recompute the same subproblems many times. For example,
+if the algorithm reaches Stockholm while searching for a route to Kiruna,
+it may compute the shortest path from Stockholm to Kiruna. Later, when
+another branch also reaches Stockholm, the same computation is repeated
+again instead of being reused. This repeated work is one of the main reasons
+for the poor performance of the algorithm on longer routes.
+    The dynamic maximum path improves the situation by ignoring branches
+that are already worse than the best solution found so far. However, the
+search still does not scale well because it does not store previously solved
+subproblems. This means that for larger graphs, such as a map with 100
+
+--- Original PDF page 86 ---
+
+cities or even a full map of Europe, the implementation would quickly be-
+come impractical.
+    To illustrate how the runtime grows with longer routes, several destina-
+tions at increasing distance from Malmö were tested. The results show that
+runtime tends to increase much faster than the actual shortest-path distance
+because the algorithm explores many alternative paths and repeatedly solves
+the same subproblems.
+
+     Destination from Malmö     Shortest path (min)    Runtime (ms)
+     Göteborg                   153                    0.01
+     Stockholm                   273                    0.04
+     Sundsvall                   600                    2.20
+     Umeå                       790                    11.0
+     Kiruna                      1162                   70.0
+
+          Table 2: Runtime growth for routes starting in Malmö.
+
+   These results suggest that the implementation works for the given map,
+but would likely become impractical on much larger graphs.
+
+
+Conclusion
+In this assignment, the Swedish railway network was represented as a weighted
+graph where cities are nodes and train connections are edges. The graph
+was built from a CSV file using city and connection structures together with
+a hash table for efficient lookup.
+    A recursive depth-first search was implemented to find the shortest path
+between two cities. The first version required a maximum limit to avoid
+infinite loops. By adding loop detection and later a dynamic maximum
+bound, the search became more efficient.
+    Even with these improvements, the algorithm becomes slow for larger
+graphs because it repeatedly explores the same paths. This shows why
+more advanced shortest-path algorithms are needed for larger networks.
