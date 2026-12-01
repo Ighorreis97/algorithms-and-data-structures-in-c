@@ -1,0 +1,332 @@
+Linked lists — text extracted from the original ID1021 report
+Original PDF pages 23–30. Figures and original visual layout are not included.
+This text edition is not a standalone source-code distribution.
+
+--- Original PDF page 23 ---
+
+Linked Lists in C
+                    Ighor Halmenschlager Reis
+           ID1021 VT26 – Algorithms and Data Structures
+                                February 2026
+
+
+Introduction
+In this report, we study the implementation and behavior of a linked list in the
+C programming language. The aim is to implement basic linked list operations,
+analyze their time complexity, and compare their performance with array-based
+data structures.
+    Unlike arrays, linked lists do not store elements side by side in memory. Each
+element stores a pointer to the next element in the list. This makes it easy for
+the list to grow, but we need to move through the list one element at a time for
+most operations.
+
+
+Methodology
+To evaluate the performance of the append operation, a simple benchmarking
+procedure was implemented.
+    For each experiment, linked lists of different sizes were created using a sepa-
+rate function. The append operation was then executed and its execution time
+measured using a high-resolution timer.
+    Each measurement was repeated multiple times, and the average execution
+time was recorded in order to reduce the impact of system noise and background
+processes.
+    The goal of the benchmark is not to determine exact running times, but
+rather to observe how execution time changes as the input size grows, allowing
+us to identify the time complexity.
+
+
+Linked List Structure
+A linked list is a dynamic data structure composed of connected cells. Each cell
+stores a value and a reference to the next cell in the sequence.
+    Figure 1 illustrates the structure of a singly linked list. The variable head
+holds a reference to the first cell. Each cell contains two parts: an integer value
+
+--- Original PDF page 24 ---
+
+head        1             2             3              NULL
+
+
+                   Figure 1: Structure of a singly linked list
+
+
+(shown in green) and a pointer to the next cell. The list is formed by linking
+cells together through these pointers.
+    Unlike arrays, the cells are not required to be stored next to each other in
+memory. Instead, the structure is defined entirely by references between cells.
+The last cell in the sequence has its pointer set to NULL, which marks the end
+of the list.
+    All list structures and cells are allocated on the heap using malloc. This
+allows the list to grow dynamically during program execution. Since heap mem-
+ory is not automatically released, it must later be freed explicitly using free to
+avoid memory leaks.
+
+struct cell {
+    int head;
+    struct cell *tail;
+};
+
+struct linked {
+    struct cell *first;
+    int size;
+};
+
+
+Basic Operations
+Adding an Element
+The add operation inserts a new element at the beginning of the list. A new
+cell is allocated on the heap, its value is set, and its tail pointer is updated to
+reference the previous first element of the list. This operation runs in constant
+time, O(1).
+
+void add(struct linked *lnk, int key) {
+    lnk->size += 1;
+    lnk->first = create_cell(key, lnk->first);
+}
+
+Length of the List
+To determine the length of the list, we must go through the list from the first
+cell until the end is reached. A counter is incremented for each cell visited.
+Since every element must be examined, the time complexity of this operation is
+linear, O(n).
+
+--- Original PDF page 25 ---
+
+int linked_length(linked *lnk) {
+    int count = 0;
+    cell *nxt = lnk->first;
+    while (nxt != NULL) {
+        count++;
+        nxt = nxt->tail;
+    }
+    return count;
+}
+
+Finding an Element
+The search operation searches for a given value by going through the list and
+comparing each stored value with the target. If the value is found, the function
+returns true; otherwise, it returns false. In the worst case, every element in the
+list must be checked, resulting in O(n) time complexity.
+
+bool search(struct linked *lnk, int key) {
+    struct cell *nxt = lnk->first;
+    while (nxt != NULL) {
+        if (nxt->head == key)
+            return true;
+        nxt = nxt->tail;
+    }
+    return false;
+}
+
+Deleting an Element
+Deleting an element from the list requires careful use of pointers. We must go
+through the list while keeping track of the previous cell. If the target value is
+found, the previous cell is updated to point to the next cell, skipping the deleted
+one. The deleted cell is then freed from the heap.
+   If the element to be deleted is the first element, the list’s first pointer must
+be updated directly. In the worst case, we need to check every element, so the
+time complexity is O(n).
+
+void delete(struct linked *lnk, int key) {
+    struct cell *nxt = lnk->first;
+    struct cell *prv = NULL;
+
+     while (nxt != NULL) {
+         if (nxt->head == key) {
+             lnk - > size -= 1;
+             if( prv != NULL ) {
+                 prv - > tail = nxt -> tail ;
+             } else {
+
+--- Original PDF page 26 ---
+
+lnk - > first = nxt - > tail;
+                }
+                free(nxt);
+                break;
+          }
+          prv = nxt ;
+          nxt = nxt - > tail ;
+     }
+}
+
+
+Appending Linked Lists
+The append operation connects two linked lists by going through the first list
+until its last cell is reached and setting its tail pointer to the first cell of the
+second list. If the first list is empty, the result is simply the second list.
+
+           first       1            2             3              NULL
+
+
+                        Figure 2: First list before append
+
+
+                   second       4            5               NULL
+
+
+                       Figure 3: Second list before append
+
+
+first       1               2           3             4             5             NULL
+
+
+    Figure 4: Result after append: the first list now contains all elements
+
+    After connecting the lists, the first pointer of the second list is set to NULL.
+This ensures that only one list owns the cells. Otherwise, both lists would point
+to the same memory, which could cause errors if both lists are later freed.
+
+void append(struct linked *a, struct linked *b) {
+    struct cell *nxt = a->first;
+    struct cell *prv = NULL;
+
+     while (nxt != NULL) {
+         prv = nxt;
+         nxt = nxt->tail;
+     }
+
+     if (prv != NULL)
+
+--- Original PDF page 27 ---
+
+prv->tail = b->first;
+      else
+          a->first = b->first;
+
+      b->first = NULL;
+}
+
+Time Complexity
+
+
+                Table 1: Time complexity of linked list operations
+                          Operation Time Complexity
+                          Add                 O(1)
+                          Length              O(n)
+                          Find                O(n)
+                          Delete              O(n)
+                          Append              O(n)
+
+
+
+Benchmarking the Append Operation
+In the first benchmark, the length of the first list is increased while the second
+list remains fixed in size. The purpose is to observe how the execution time of
+the append operation changes as the size of the first list grows.
+    Since the append operation requires traversing the entire first list to find its
+last element, the execution time increases linearly with the size of the first list.
+This behavior follows directly from the implementation and indicates O(n) time
+complexity with respect to the length of the first list.
+
+
+Benchmark Results
+
+    Table 2: Execution time and growth ratio when increasing the size of a list
+                         List size n Time (µs) Ratio
+                             103        1.4         –
+                           2 × 103      2.8        2.0
+                           4 × 103      5.4        1.9
+                           8 × 103       11        2.0
+                          16 × 103       26        2.3
+
+   Although the measured ratios are not exactly 2 for every doubling, they re-
+main close to 2. These small differences occur because very short measurements
+
+--- Original PDF page 28 ---
+
+are sensitive to timing imprecision and background processes. The overall trend
+clearly follows linear growth.
+
+Increasing the Size of the Second List
+In the second benchmark, the size of the first list is kept constant while the
+size of the second list is increased. The execution time remains approximately
+constant, with small fluctuations due to measurement noise. This is expected,
+since the append operation only goes through the first list and does not depend
+on the length of the second list.
+
+
+Table 3: Execution time and growth ratio when increasing the size of the second
+list
+                       List size n Time (µs) Ratio
+                           103          11         –
+                         2 × 103        11       1.00
+                         4 × 103        12       1.09
+                         8 × 103        15       1.25
+                        16 × 103        18       1.20
+
+
+
+Comparison with Arrays
+If arrays were used instead of linked lists, appending one array to another would
+require allocating a new array with sufficient size and copying all elements from
+both arrays into the new memory block. This operation would have linear time
+complexity relative to the total number of elements.
+    In contrast, linked lists do not require copying the elements. Instead, we
+simply go to the last node of the first list and make it point to the first node
+of the second list. This avoids copying data, but still requires going through
+the first list to find its last node. Because of this, the performance and memory
+usage differ from arrays.
+
+typedef struct {
+    int *data;
+    int size;
+} array;
+
+array *array_append(array *a, array *b) {
+    int new_size = a->size + b->size;
+    array *res = malloc(sizeof(array));
+    res->data = malloc(new_size * sizeof(int));
+    res->size = new_size;
+
+    for (int i = 0; i < a->size; i++)
+
+--- Original PDF page 29 ---
+
+res->data[i] = a->data[i];
+
+    for (int i = 0; i < b->size; i++)
+        res->data[a->size + i] = b->data[i];
+
+    return res;
+}
+
+
+Stack Implementation Using a Linked List
+A stack can be implemented using a linked list by treating the beginning of
+the list as the top of the stack. The push operation corresponds to adding an
+element at the beginning of the list, while the pop operation removes the first
+element.
+     Both push and pop operations can be performed in constant time, O(1).
+The linked list implementation allows the stack to grow dynamically without
+resizing.
+     The main advantage of this approach is that push and pop can be done in
+constant time without resizing the structure. However, it uses more memory
+because each element stores an extra pointer and memory access is usually less
+efficient than in an array-based stack.
+
+
+Stack Performance Comparison
+A stack based on an array usually uses less memory and is faster because its
+elements are stored next to each other in memory. However, it needs to be
+resized if it becomes full.
+    A stack built using a linked list does not need resizing, since it can grow
+by allocating new nodes. However, it uses more memory because each element
+stores an extra pointer, and accessing elements is usually less efficient.
+    Even though both implementations have O(1) time complexity for push and
+pop operations, their actual performance can vary in practice because of the
+way memory is used and accessed.
+
+
+Conclusion
+This report presented the implementation and analysis of a linked list in C. The
+experiments confirm the theoretical expectations. Linked lists allow flexible
+memory usage and efficient insertion and removal, since elements can be added
+or deleted without shifting other values.
+    However, operations that require scanning the list, such as append, remain
+linear because each cell must be visited one by one. The benchmark results
+clearly reflect this behavior. Overall, the study highlights the balance between
+
+--- Original PDF page 30 ---
+
+flexibility and sequential access time, and shows how linked lists compare to
+array-based structures in both design and performance.

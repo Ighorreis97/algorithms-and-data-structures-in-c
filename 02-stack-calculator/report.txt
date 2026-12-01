@@ -1,0 +1,198 @@
+HP-35 stack calculator — text extracted from the original ID1021 report
+Original PDF pages 5–9. Figures and original visual layout are not included.
+This text edition is not a standalone source-code distribution.
+
+--- Original PDF page 5 ---
+
+Using Stacks to Build a HP-35 Calculator
+                        Ighor Halmenschlager Reis
+
+                               January 2026
+
+
+Introduction
+In this assignment, the goal was to understand how a data structure called
+a stack works and how it can be used in practice to build a simple calculator
+similar to the HP-35 calculator.
+    Throughout the task, two types of stacks were explored: a static (fixed)
+stack and a dynamic stack. After understanding how these stacks work,
+the structure was used to implement a calculator based on Reverse Polish
+Notation (RPN).
+    The report explains what a stack is, how its operations work, what kinds
+of problems can happen, how dynamic resizing solves some limitations, and
+how a stack can be used to perform mathematical calculations.
+
+
+What Is a Stack?
+A stack is a data structure that stores elements in a specific order, following
+the rule called Last In, First Out (LIFO). This means that the last element
+added to the stack is the first one to be removed.
+    A simple real-life analogy is a stack of plates:
+   • Placing a plate on top of the stack corresponds to a push operation.
+   • Removing the plate from the top corresponds to a pop operation.
+   • Plates cannot be removed from the middle or bottom without removing
+     the ones above first.
+   In programming, a stack behaves the same way: all insertions and re-
+movals happen at the top.
+   Internally, a stack usually consists of:
+   • A memory area (often an array) where the values are stored.
+   • An index or pointer called top, which indicates the position of the
+     most recent element.
+   When a value is pushed, the top moves up. When a value is popped,
+the top moves down.
+
+--- Original PDF page 6 ---
+
+Static Stack
+The first implementation studied was the static stack, also called a fixed-size
+stack. In this case, the size of the stack is defined when it is created and
+cannot be changed later.
+    For example, if a stack is created with capacity 10, it can store at most
+10 elements. If the stack becomes full, no more elements can be added unless
+space is freed by popping existing elements.
+
+Overflow and Underflow
+Two important error situations can occur:
+    Overflow occurs when trying to push a value into a stack that is already
+full.
+    Underflow occurs when trying to pop a value from an empty stack.
+    Both situations must be detected by the program to avoid invalid mem-
+ory access and undefined behavior.
+
+Error Handling
+To make the program safe and robust, the following checks should be im-
+plemented:
+
+    • Before pushing, verify whether the stack is full.
+
+    • Before popping, verify whether the stack is empty.
+
+    • If an operation cannot be performed, display a clear error message to
+      the user.
+
+    This prevents crashes and helps users understand why an operation
+failed.
+    In the code below you can see an example of a static stack for the push
+function:
+
+    void push(stack *stk, int val) {
+     if (stk->top == stk->size) {
+         fprintf(stderr, "stack is full, cannot push\n");
+         return;
+     }
+     stk->array[stk->top] = val;
+     stk->top++;
+}
+
+--- Original PDF page 7 ---
+
+Dynamic Stack
+The dynamic stack removes the fixed-size limitation by allowing the stack
+to grow automatically when it becomes full.
+    A common strategy is to double the stack capacity whenever the current
+capacity is reached. The resizing process follows these steps:
+
+  1. Allocate a new memory block with double the previous capacity.
+
+  2. Copy all elements from the old stack into the new memory block.
+
+  3. Free the old memory block.
+
+  4. Update the pointer so the stack refers to the new memory block.
+
+    For the user, this happens automatically in the background. The pro-
+gram increases the stack size when needed, so the user can keep inserting
+values without worrying about running out of space.
+    This approach makes the stack more flexible and suitable for situations
+where the number of elements is not known in advance.
+
+
+Reverse Polish Notation (RPN)
+The calculator was implemented using Reverse Polish Notation. In this
+notation, the operator comes after the operands.
+   For example, instead of writing:
+
+         3 + 4
+
+   The expression is written as:
+
+         3 4 +
+
+   The evaluation process works as follows:
+
+  1. Numbers are pushed onto the stack.
+
+  2. When an operator is entered, the required operands are popped from
+     the stack.
+
+  3. The operation is executed.
+
+  4. The result is pushed back onto the stack.
+
+    This method avoids the need for parentheses and operator precedence
+rules.
+
+--- Original PDF page 8 ---
+
+HP-35 Calculator Implementation
+The calculator supports the following operations:
+
+   • Addition (+)
+
+   • Subtraction (-)
+
+   • Multiplication (*)
+
+   • Division (/)
+
+Example
+If the user inputs:
+
+4 2 3 * 4 + 4 * + 2 -
+
+   This expression is evaluated step by step using the stack:
+
+   • Push 4, 2, and 3 onto the stack.
+
+   • Apply *: 2 × 3 = 6 → push 6.
+
+   • Push 4 and apply +: 6 + 4 = 10 → push 10.
+
+   • Push 4 and apply *: 10 × 4 = 40 → push 40.
+
+   • Apply +: 4 + 40 = 44 → push 44.
+
+   • Push 2 and apply -: 44 − 2 = 42.
+
+   The stack now contains the result.
+
+Order of Operands
+For addition and multiplication, the order of operands does not affect the
+result.
+    For subtraction and division, the order is important. The second value
+popped from the stack is treated as the left operand, and the first value
+popped is treated as the right operand:
+
+     else if (strcmp(buffer, "-\n") == 0) {
+     int a = pop(stk);
+     int b = pop(stk);
+     push(stk, b-a);
+     }
+
+--- Original PDF page 9 ---
+
+Conclusion
+By implementing both static and dynamic stacks and using them in a calcu-
+lator, it was possible to move beyond only theoretical definitions and observe
+how this data structure behaves in real code. The project made it clearer
+how memory is allocated, how errors such as overflow and underflow must
+be handled, and how data flows through the stack during execution.
+    The comparison between static and dynamic implementations helped
+highlight the trade-offs between fixed memory limits and automatic resiz-
+ing, showing how different design choices affect flexibility and safety in a
+program.
+    Using the stack to evaluate expressions in Reverse Polish Notation also
+demonstrated how a simple structure can organize operations in a clear and
+predictable way. Overall, combining theory with hands-on implementation
+made it easier to connect abstract concepts with practical behavior in pro-
+gramming.

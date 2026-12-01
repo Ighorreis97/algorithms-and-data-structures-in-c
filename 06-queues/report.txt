@@ -1,0 +1,273 @@
+Linked queues — text extracted from the original ID1021 report
+Original PDF pages 31–36. Figures and original visual layout are not included.
+This text edition is not a standalone source-code distribution.
+
+--- Original PDF page 31 ---
+
+Queues in C
+                      Ighor Halmenschlager Reis
+             ID1021 VT26 – Algorithms and Data Structures
+
+                                 February 2026
+
+
+Introduction
+In this report, we implement and analyze a queue in C using a linked list. A
+queue is a FIFO (first-in-first-out) structure, meaning that the first element
+inserted is also the first element removed.
+    The objective of this report is to implement these operations, analyze
+the limitations of a basic design, introduce an improved structure, and verify
+the performance difference through benchmarks.
+
+
+Queue Operations and Basic Implementation
+A queue stores elements in the order they arrive. In our implementation,
+each element is represented by a node containing an integer value and a
+pointer to the next node.
+   The main operations are:
+
+   • Enqueue: inserts a new element at the back of the queue, preserving
+     the FIFO order.
+
+   • Dequeue: removes the element at the front of the queue, which is the
+     oldest element stored.
+
+   • Create: initializes an empty queue.
+
+   • Empty check: verifies whether the queue currently contains ele-
+     ments.
+
+
+                             1                   2   1              2
+
+     empty queue          enqueue               enqueue          dequeue
+
+                          FIFO representation of a queue
+
+--- Original PDF page 32 ---
+
+Memory Management and Empty Dequeue
+All nodes are created on the heap using malloc, so they must be freed with
+free when removed from the queue. If we forget to free a node, the memory
+stays allocated and cannot be reused. Over time, this causes memory leaks,
+which increase memory usage and can slow down the program.
+    If we try to dequeue from an empty queue, one simple solution is to
+return 0. However, this creates a problem if the queue is allowed to store
+the value 0, because we cannot tell whether the returned 0 is a real value or
+a signal that the queue was empty.
+    A better solution is to return a pointer instead of the value itself. Then
+the function can return NULL when the queue is empty. This clearly indicates
+that no element was removed and avoids any confusion.
+
+
+Drawback of the First Implementation
+The initial queue design stores only one pointer to the beginning of the list.
+In this structure, adding a new element requires walking through the entire
+list to find the last node, since the queue does not directly store where the
+end is located.
+
+What is the drawback?
+The main drawback is that enqueue can be slow. Each time a new element
+is added, the algorithm may need to traverse all existing nodes in the list.
+As the queue grows, this increases the running time significantly.
+
+Cost of removing the next element (dequeue)
+Removing the next element means removing the first node. Since we already
+have a pointer to the first node, we can remove it directly by updating the
+head pointer and freeing the old node. Therefore, the time complexity of
+dequeue is O(1).
+
+int dequeue(queue *q) {
+    int res = 0;
+
+    if (q->first != NULL) {
+        node *tmp = q->first;
+        res = tmp->value;
+        q->first = tmp->next;
+        free(tmp);
+    }
+
+    return res;
+
+--- Original PDF page 33 ---
+
+}
+
+Cost of adding a new element (enque)
+If the queue stores only a pointer to the first node, appending a new element
+requires scanning the list until the last node is found. Since the list may
+contain n elements, this traversal visits all nodes before insertion. Therefore,
+the time complexity of enqueue is O(n).
+    This traversal is the main performance limitation of the first design.
+
+void enqueue(queue *q, int value) {
+    node *new = malloc(sizeof(node));
+    new->value = value;
+    new->next = NULL;
+
+     if (q->first == NULL) {
+         q->first = new;
+         return;
+     }
+
+     node *p = q->first;
+     while (p->next != NULL) {
+         p = p->next;
+     }
+
+     p->next = new;
+}
+
+Can we do better?
+Yes. The structure can be improved by storing both a head (first) pointer
+and a tail (last) pointer. This allows new elements to be attached directly
+at the end without traversing the list.
+
+
+Improved Implementation: Head and Tail
+To improve the queue, we modify the structure so it stores two pointers:
+
+    • first (head): points to the oldest element at the front of the queue.
+    • last (tail): points to the newest element at the back of the queue.
+
+   This modification allows new elements to be added directly at the tail
+without traversing the list.
+   Two situations require special care. When inserting the first element into
+an empty queue, that element becomes both the first and the last. Likewise,
+
+--- Original PDF page 34 ---
+
+when removing the only element in the queue, the structure becomes empty
+again, and both pointers must reflect that no elements remain.
+
+What is now the cost of adding an element?
+With a tail pointer, enqueue can attach the new node directly at the end
+without any traversal. Therefore:
+
+                              enqueue = O(1)
+
+void enqueue(queue *q, int value) {
+    node *new = malloc(sizeof(node));
+    new->value = value;
+    new->next = NULL;
+
+     if (q->first == NULL) {
+         q->first = new;
+         q->last = new;
+     } else {
+         q->last->next = new;
+         q->last = new;
+     }
+}
+
+
+Benchmark Methodology
+Two queue implementations were benchmarked:
+
+    • Slow queue: a linked-list implementation storing only one pointer.
+      In this version, inserting a new element requires traversing the list to
+      find the last node.
+
+    • Fast queue: an improved implementation storing both head and tail
+      pointers. New elements are attached directly at the tail without traver-
+      sal.
+
+    The objective of the benchmark is to observe how the total execution
+time grows as the input size n increases, and to verify whether the experi-
+mental behavior matches the theoretical time complexity.
+    Two different execution patterns were used to isolate different behaviors
+of the queue.
+
+--- Original PDF page 35 ---
+
+Benchmark Results
+The following results show the measured execution times of the two queue
+implementations. All values are approximate and may vary slightly between
+runs due to system load and timing resolution.
+
+Pattern A: Growing Queue
+What this pattern tests. In Pattern A, n elements are inserted consec-
+utively before any removal occurs. This means the queue grows from size 0
+up to size n. This pattern highlights how insertion behaves as n increases.
+
+Table 1: Pattern A benchmark results (approximate measured times in ms).
+
+                                n   Slow queue time (ms)       Fast queue time (ms)     Ratio
+                         1000                       110                            7         16
+                         2000                       530                           25         21
+                         4000                      2160                           46         47
+                         8000                      8910                          136         65
+                        16000                     53000                          205        260
+
+
+
+                                    Slow queue
+                                    Fast queue
+   Time (ms) (×103 )
+
+
+
+
+                       40
+
+
+
+                       20
+
+
+
+                       0
+                            0        2      4      6           8     10     12         14         16
+                                                           n (×103 )
+
+  Figure 1: Growth comparison for Pattern A (both axes scaled by 103 ).
+
+    Conclusion for Pattern A. The slow queue shows approximately
+quadratic growth: when n doubles, execution time increases by about four
+times. This occurs because each insertion requires traversing the list as
+it grows. In contrast, the fast queue grows approximately linearly, since
+insertion is performed in constant time using the tail pointer.
+
+--- Original PDF page 36 ---
+
+Pattern B: Alternating Operations
+What this pattern tests. In Pattern B, each insertion is immediately
+followed by a removal. As a result, the queue size never grows beyond one
+element. This pattern measures the cost of individual operations without
+allowing the queue to become large.
+
+           Table 2: Pattern B benchmark results (times in ms).
+
+            n    Slow queue time (ms)       Fast queue time (ms)   Ratio
+          1000                    30                         36      0.8
+          2000                    60                         70      0.8
+          4000                   110                        140      0.8
+          8000                   225                        270      0.8
+         16000                   450                        540      0.8
+
+    Conclusion for Pattern B. Both implementations show similar growth
+in this scenario. Since the queue never becomes large, the slow implemen-
+tation does not suffer from long traversals. The performance difference be-
+comes significant only when the queue size increases.
+
+
+Overall Discussion
+The experiments confirm the theoretical analysis. The single-pointer imple-
+mentation leads to quadratic total time when the queue grows large, while
+the head-and-tail implementation maintains linear growth. The performance
+advantage of storing both pointers becomes visible only when the queue size
+increases.
+
+
+Conclusion
+This assignment shows how a small structural change can have a large impact
+on performance.
+    In the first implementation, adding elements becomes increasingly ex-
+pensive as the queue grows, because the list must be traversed every time.
+This leads to quadratic total running time when many elements are inserted.
+    By adding a tail pointer, each insertion can be done directly in con-
+stant time. As a result, the total running time grows linearly instead of
+quadratically.
+    The benchmarks clearly confirm the theoretical analysis. This demon-
+strates how understanding time complexity helps us design more scalable
+data structures.

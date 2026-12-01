@@ -1,0 +1,240 @@
+Array searching — text extracted from the original ID1021 report
+Original PDF pages 10–15. Figures and original visual layout are not included.
+This text edition is not a standalone source-code distribution.
+
+--- Original PDF page 10 ---
+
+Searching in Arrays
+                    Ighor Halmenschlager Reis
+           ID1021 VT26 – Algorithms and Data Structures
+                                January 2026
+
+
+Introduction
+The purpose of this assignment is to experimentally study the performance of
+different search algorithms operating on arrays. Three algorithms are imple-
+mented and benchmarked: unsorted linear search, sorted linear search with
+early termination, and binary search. The measured execution times are com-
+pared with their theoretical time complexity.
+
+
+Experimental Setup and Timing
+All measurements were performed using a high-resolution timer on Windows.
+Execution time was measured in nanoseconds and averaged over many repeti-
+tions to reduce measurement noise.
+// High-resolution timer on Windows
+static long long now_ns(void) {
+    static LARGE_INTEGER freq = {0};
+    if (freq.QuadPart == 0)
+        QueryPerformanceFrequency(&freq);
+
+    LARGE_INTEGER counter;
+    QueryPerformanceCounter(&counter);
+    return (long long)
+        ((counter.QuadPart * 1000000000LL) / freq.QuadPart);
+}
+   All search algorithms were bench-marked using the same timing method and
+number of repetitions; only the input data and search keys differed to control
+the test cases.
+
+
+Unsorted Linear Search
+Unsorted linear search scans all elements sequentially until the key is found or
+the array ends. The algorithm was bench-marked using arrays of increasing size,
+
+--- Original PDF page 11 ---
+
+and the average execution time per search was measured over many repetitions.
+A volatile variable was used to prevent the compiler from optimizing away the
+search calls.
+
+// Average time per call (ns) for unsorted linear search
+volatile int sink = 0;
+long long t0 = now_ns();
+for (int r = 0; r < reps; r++) {
+    int key = rand();
+    sink += unsorted_search(a_uns, n, key);
+}
+long long t1 = now_ns();
+long long uns_ns = (t1 - t0) / reps;
+
+   The execution time increases proportionally with the array size, which is
+consistent with linear time complexity O(n). For an array of 1,000,000 ele-
+ments, the measured average execution time was on the order of a few hundred
+microseconds, confirming the expected linear scaling behavior.
+
+
+                            218          Unsorted linear search
+      Execution time (ns)
+
+
+
+
+                            216
+
+                            214
+
+                            212
+
+                            210
+
+                            28
+
+                                  29 210 211 212 213 214 215 216 217 218 219 220
+                                                     Array size n
+
+Figure 1: Log–log (base 2) plot of execution time versus array size. The straight-
+line shape shows that the running time grows proportionally with n (O(n)).
+
+
+
+Sorted Linear Search with Early Stop
+When the array is sorted, a linear search can terminate early if the current
+element exceeds the search key. This optimization may reduce the number of
+comparisons but does not change the worst-case behavior.
+
+--- Original PDF page 12 ---
+
+bool sorted_linear_search(int a[], int n, int key) {
+    for (int i = 0; i < n; i++) {
+        if (a[i] == key) return true;
+        if (a[i] > key) return false;
+    }
+    return false;
+}
+   In the best case, the algorithm runs in constant time. The average-case
+execution time depends on how the search keys are distributed and is therefore
+not uniquely defined. For this reason, the benchmark focuses on the worst case,
+where the entire array must be scanned.
+int key_miss_worst = a_sort[n - 1] + 1; // worst-case miss: scan full array
+int key_miss_best = a_sort[0] - 1;      // best-case miss: stop immediately
+    In a favorable case, such as when the search key is smaller than the first
+element, the algorithm terminates immediately after a constant number of com-
+parisons.
+    In the worst case, the execution time grows proportionally with n, confirming
+linear complexity. For an array of 1,000,000 elements, the measured execution
+time is of the same order of magnitude as unsorted linear search, since both
+algorithms perform a full scan. This behavior can be observed in Figure 2.
+
+
+Purpose of Using Better Algorithms
+Although the measured execution times for linear search are relatively small,
+the cost becomes significant when searches are performed frequently or on large
+data sets. Because the running time grows linearly, this cost increases quickly,
+making more efficient algorithms necessary for scalable systems.
+
+
+Binary Search
+Binary search repeatedly halves the search interval by comparing the key with
+the middle element of a sorted array.
+bool binary_search(int a[], int n, int key) {
+    int first = 0, last = n - 1;
+
+    while (first <= last) {
+        int mid = first + (last - first) / 2;
+        if (a[mid] == key) return true;
+        if (a[mid] < key) first = mid + 1;
+        else               last = mid - 1;
+    }
+    return false;
+}
+
+--- Original PDF page 13 ---
+
+The variables first and last define the range of indices where the key
+may still be located. After each comparison, half of the remaining interval is
+discarded. The loop terminates when first > last, indicating that the key is
+not present in the array.
+    Binary search was bench-marked on sorted arrays using a typical successful
+search. The measured execution time increased very slowly as the array size
+grew, which is consistent with logarithmic time complexity O(log n), as shown
+in Table 2.
+    For an array of 1,000,000 elements, the search completed in only a few dozen
+nanoseconds. If the array size were increased to 64,000,000, binary search would
+require only a few additional steps, since log2 (n) grows slowly. As a result, the
+execution time would increase only slightly. The measured results are consistent
+with this expectation.
+
+
+Cost of Sorting
+Sorting an array typically requires O(n log n) time. Sorting may be worthwhile
+when many searches are performed on the same data, since the one-time cost
+of sorting can be distributed over many fast binary searches. Common sorting
+algorithms include quicksort, mergesort, and heapsort.
+
+
+Graphs
+Execution times were saved to data files and plotted on a log–log scale to show
+how the running time grows with the input size. Tables are used to present
+readable values of the measured times.
+
+--- Original PDF page 14 ---
+
+Unsorted linear search
+                              217    Sorted linear search
+        Execution time (ns)
+
+
+
+
+                                        Binary search
+
+                              213
+
+
+                              29
+
+
+                              25
+
+
+                              21 9 10 11 12 13 14 15 16 17 18 19 20
+                                2 2   2  2  2  2  2    2   2 2 2 2
+                                              Array size n
+
+Figure 2: Log–log plot of execution time versus array size. The sorted linear
+search line corresponds to the worst-case scenario. Linear growth appears as a
+straight line, while logarithmic growth appears nearly constant.
+
+--- Original PDF page 15 ---
+
+Array size n (×103 )   Unsorted (µs)     Sorted (µs)    Binary (ns)
+                          1            0.316          0.369              6
+                          2            0.546          0.716              7
+                          4             1.24           1.48              8
+                          8             1.97           2.93              9
+                         16             3.89           6.36             10
+                         32             8.02           11.9             11
+                         64             16.3           24.0             12
+                        128             32.0           46.8             19
+                        256             64.6           94.9             14
+                        512              130            196             15
+                       1000              308            419             16
+   Average execution time per search call. Linear search times are reported in
+ microseconds, while binary search times are reported in nanoseconds due to their
+                            much smaller magnitude.
+
+
+
+
+Recursive Binary Search
+Binary search can also be implemented recursively, where each function call
+performs the same operation on a smaller array. The recursion terminates when
+the search interval becomes empty or when the key is found.
+    The number of recursive calls grows logarithmically with the array size, with
+approximately ⌈log2 (n)⌉ calls in the worst case. For example, searching an array
+of size 1,000 requires about 10 calls, while an array of size 1,000,000 requires
+about 20 calls. This recursion depth is small and does not pose a practical
+problem in this assignment. However, recursive implementations introduce ad-
+ditional function-call overhead and use stack memory, which the iterative version
+avoids.
+
+
+Conclusion
+The experimental results confirm the theoretical analysis of search algorithms.
+Unsorted and sorted linear search exhibit linear growth, while binary search
+exhibits logarithmic growth. Early termination improves performance in favor-
+able cases for sorted linear search but does not alter its worst-case complexity.
+Binary search scales efficiently and is the preferred choice for repeated searches
+on sorted data. Recursive and iterative implementations of binary search show
+the same behavior, with the iterative version avoiding recursion overhead.

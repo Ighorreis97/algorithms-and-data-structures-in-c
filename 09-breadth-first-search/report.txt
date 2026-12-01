@@ -1,0 +1,182 @@
+Breadth-first search — text extracted from the original ID1021 report
+Original PDF pages 58–62. Figures and original visual layout are not included.
+This text edition is not a standalone source-code distribution.
+
+--- Original PDF page 58 ---
+
+Breadth-First Search and Lazy Sequence
+                     Ighor Halmenschlager Reis
+            ID1021 VT26 – Algorithms and Data Structures
+
+                                 Spring 2026
+
+
+Introduction
+This report presents an implementation of Breadth-First Search (BFS) for
+a binary tree. The traversal is performed using a queue to ensure level-
+by-level processing. In addition, a lazy sequence structure is introduced to
+allow stepwise traversal of the tree.
+    An example tree is shown in the next section to illustrate the behavior
+of the algorithm.
+
+
+Example
+
+
+
+
+                        Figure 1: Hand-drawn sketch
+
+The tree is organized into four levels, with the root at the top and its children
+arranged beneath it. Each level contains all nodes at the same distance from
+the root. Breadth-First Search processes the tree level by level, visiting all
+nodes at one level before moving to the next. Therefore, the traversal order
+is:
+
+                  A, B, C, D, E, F, G, H, I, J, K, L, M, N, O
+
+--- Original PDF page 59 ---
+
+How the Queue Is Used
+Breadth-First Search uses a queue to control the order in which nodes are
+visited. A queue follows the First-In-First-Out rule: the first element in-
+serted is the first one removed.
+    The algorithm begins by inserting the root into the queue. Then we
+repeat the same process: we remove the first node from the queue, print its
+value, and insert its left and right children at the end of the queue if they
+exist.
+    The important detail is where the children are inserted. They are always
+added to the back of the queue. This means that all nodes that were already
+waiting in the queue will be processed before the newly added children.
+    As a result, all nodes at one level are processed before moving to the
+next level. This is why Breadth-First Search visits the tree level by level.
+
+
+Queue Implementation
+Our queue does not store integers. Instead, it stores pointers to tree nodes.
+This is important because we need access to the full node, not just its value.
+
+typedef struct qcell {
+    node *item;                // pointer to a tree node
+    struct qcell *next;        // next cell in the queue
+} qcell;
+
+typedef struct queue {
+    qcell *first;   // front of the queue (dequeue from here)
+    qcell *last;    // back of the queue (enqueue here)
+} queue;
+
+   Each cell stores a pointer to a tree node and to the next cell, while the
+queue maintains pointers to the first and last elements. This allows both
+enqueue and dequeue operations to run in O(1) time.
+
+
+Traversal Process
+The function next() performs one step of the Breadth-First Search. Each
+call removes the first node from the queue and returns its value. If the node
+has left or right children, they are inserted at the end of the queue. In this
+way, newly discovered nodes are scheduled for future processing. Each node
+is inserted into the queue once and removed once. Therefore, every node is
+visited exactly once.
+
+int next(sequence *seq) {
+
+--- Original PDF page 60 ---
+
+// if the sequence is invalid or empty, stop the traversal
+    if (!seq || queue_is_empty(seq->q))
+        return -1;
+
+    // remove the first node from the queue
+    node *cur = dequeue(seq->q);
+
+    // schedule the left child for future processing
+    if (cur->left)
+        enqueue(seq->q, cur->left);
+
+    // schedule the right child for future processing
+    if (cur->right)
+        enqueue(seq->q, cur->right);
+
+    // return the value of the visited node
+    return cur->value;
+}
+
+
+Lazy Sequence
+Instead of traversing the entire tree at once, we wrap the queue inside a se-
+quence structure. This structure preserves the current state of the traversal.
+    After each call to next(), the queue is updated: one node is removed
+and its children are added. Since the queue always contains the remaining
+nodes in correct order, the traversal can pause and later continue from the
+same position.
+
+typedef struct sequence {
+    queue *q;   // nodes in the queue to be processed
+} sequence;
+
+sequence *create_sequence(node *tr) {
+
+    // allocate sequence and create empty queue
+    sequence *seq = malloc(sizeof(sequence));
+    seq->q = queue_create();
+
+    if (tr != NULL)
+        enqueue(seq->q, tr);         // start by inserting the root
+
+    return seq;
+}
+
+--- Original PDF page 61 ---
+
+This allows us to request values one at a time.
+   For example:
+
+sequence *seq = create_sequence(root);           // start BFS
+
+next(seq); // visits A
+next(seq); // visits B
+next(seq); // visits C
+
+// pause: the queue still contains the remaining nodes
+
+next(seq); // continues with D
+next(seq); // then E
+
+   The traversal continues correctly because the queue still holds all nodes
+that were waiting to be visited.
+
+
+Time and Space Complexity
+Each node is inserted into the queue once and removed once. Therefore, the
+running time is O(n).
+    Regarding space usage, the queue may store many nodes at the same
+time. In the worst case, it can contain all nodes from one level of the tree.
+In a complete binary tree, this level can contain up to n/2 nodes, which is
+linear in n. Therefore, the space complexity is O(n).
+
+
+What Happens If the Tree Changes?
+If we add nodes to the tree while the sequence is paused, the behavior
+depends on where the nodes are added. If they are added to a node that
+has not been processed yet, they may still be visited. If they are added to
+a node that was already processed, they will not be visited.
+    If we remove nodes while they are still stored inside the queue, the queue
+will contain invalid pointers. This can cause the program to crash. For this
+reason, modifying the tree during traversal is unsafe.
+
+
+Conclusion
+Breadth-First Search provides a systematic way to explore a tree level by
+level. This makes it particularly useful when searching for values near the
+root or when a level-order traversal is required.
+    Using a queue ensures predictable behavior, while the lazy sequence de-
+sign allows the traversal to pause and resume without recomputing previous
+
+--- Original PDF page 62 ---
+
+steps. This approach demonstrates how data structures can control algo-
+rithm behavior efficiently.
+    Overall, BFS is both conceptually simple and practically useful, illus-
+trating how queue-based exploration enables structured and efficient tree
+processing.
