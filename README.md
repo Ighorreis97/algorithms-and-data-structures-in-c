@@ -1,29 +1,36 @@
 # Algorithms & Data Structures in C
 
-I implemented and measured 13 C experiments for KTH's Algorithms and Data Structures course, from array searches to priority queues and railway routing.
+[Engineering portfolio](https://github.com/Ighorreis97) · C programming and performance analysis
 
-## Railway routing
+**C programming · algorithm analysis · systems thinking · performance engineering**
 
-**4.5 µs** for a Malmö–Kiruna shortest-path query in the original course benchmark, using Dijkstra's algorithm on a **139-city** Swedish rail graph.
+A collection of 13 programming experiments and original technical reports completed during ID1021 — Algorithms and Data Structures at KTH Royal Institute of Technology (2026). The portfolio progresses from array access and explicit memory management to search, sorting, dynamic structures, hashing, priority queues and weighted-graph routing.
 
-[![Reported Dijkstra query runtimes on the Swedish railway graph](13-dijkstra/visual.svg)](13-dijkstra/README.md)
+Each project contains selected C listings from the original report, explanations of implementation decisions, a chart or conceptual diagram, tables and the complete original PDF. Benchmark data is transcribed from the reports; charts are redrawn from those values, not newly executed benchmarks.
 
-The first approach used recursive depth-first search with pruning. The Dijkstra implementation uses a priority queue to expand the shortest candidate path next. The [Dijkstra report](13-dijkstra/README.md) records the route time, cities explored and query time. See the [earlier DFS design](12-railway-graph-search/README.md) and [benchmark CSV](benchmarks/dijkstra.csv) for the recorded data.
+## Selected engineering experiments
 
-## Run a linked-queue demo
+### Search: how algorithm choice affects scalability
 
-The queue experiment compares appending by walking the list with appending through a tail pointer. The tail pointer changes enqueue from **O(n) to O(1)**. The runnable adaptation counts the links followed by each version and checks that both return values in order.
+[![Search benchmark](03-searching/visual.svg)](03-searching/README.md)
 
-```bash
-cc -std=c99 -O2 -Wall -Wextra 06-queues/queue_demo.c -o /tmp/id1021-queue-demo
-/tmp/id1021-queue-demo
-```
+Binary search requires sorted input, but discards half the remaining search interval at each step. [Read the implementation and full measurements](03-searching/README.md).
 
-[Read the original queue report and measurements](06-queues/README.md) · [Explore the search experiment](03-searching/README.md)
+### Data structures: how design changes performance
+
+[![Queue benchmark](06-queues/visual.svg)](06-queues/README.md)
+
+A tail pointer eliminates traversal during enqueue. The experiment contrasts growing queues with alternating operations, showing when the structural improvement matters. [Read the queue implementations](06-queues/README.md).
+
+### Systems: routing through a weighted network
+
+[![Dijkstra benchmark](13-dijkstra/visual.svg)](13-dijkstra/README.md)
+
+The railway project evolves from recursive DFS and pruning to a priority-queue approach on a 139-city network. [Explore DFS](12-railway-graph-search/README.md) · [Explore Dijkstra](13-dijkstra/README.md) · [23 recorded Dijkstra benchmark rows](benchmarks/dijkstra.csv).
 
 ## Project collection
 
-Each folder links to the original report and a searchable transcript. Use the project page to find the code excerpts, visualizations and available benchmark data.
+Use the PDF links to download the original files, or **Read text** to access the original report transcripts in GitHub without the PDF viewer. Each project also contains a PDF file-page link and download link.
 
 | Project | Technical focus | Original report |
 | --- | --- | --- |
@@ -41,8 +48,20 @@ Each folder links to the original report and a searchable transcript. Use the pr
 | [Railway routing with recursive DFS](12-railway-graph-search/README.md) | Weighted graphs · cycle detection · pruning | [PDF · 9 pp.](https://raw.githubusercontent.com/Ighorreis97/algorithms-and-data-structures-in-c/main/12-railway-graph-search/report.pdf) · [Read text](12-railway-graph-search/report.txt) |
 | [Dijkstra shortest-path routing](13-dijkstra/README.md) | Priority queue · settled paths · graph search | [PDF · 5 pp.](https://raw.githubusercontent.com/Ighorreis97/algorithms-and-data-structures-in-c/main/13-dijkstra/report.pdf) · [Read text](13-dijkstra/report.txt) |
 
-## Source and results
+## What the collection demonstrates
 
-The numbered folders contain original reports, transcribed C listings and data where timing tables were available. The [queue demo](06-queues/queue_demo.c) adapts the report's two enqueue algorithms into a small standalone program. Routing and the other experiments are documented through their reports, excerpts and recorded measurements.
+| Competency | Evidence |
+| --- | --- |
+| C programming | Pointers, structures, dynamic allocation, recursion, loops and explicit deallocation |
+| Data structure selection | Comparing arrays, lists, queues, trees, hashing and heaps |
+| Algorithm reasoning | Complexity, invariants, traversal order and shortest-path search |
+| Performance analysis | Benchmark design, workload selection, input-size scaling and memory-layout effects |
+| Technical communication | 83 pages of original reports, with code, equations, figures, results and discussion |
 
-[Engineering portfolio](https://github.com/Ighorreis97)
+## Repository organization and scope
+
+Each project folder contains a README, the original PDF report, an SVG visualization and CSV data where numerical experiments were reported. The full original runnable source folders and course datasets are not included; code excerpts are presented as documentation rather than buildable programs. Some examples omit supporting definitions. Historical timings are not independent reproductions or controlled cross-project speedup claims.
+
+The original 91-page collection contained a duplicated eight-page binary-search-tree report; the 13 distinct reports are retained once each. The original PDFs are preserved unchanged from the uploaded files.
+
+Ighor Halmenschlager Reis · KTH Royal Institute of Technology · 2026
