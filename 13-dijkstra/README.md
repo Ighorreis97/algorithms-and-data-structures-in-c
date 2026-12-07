@@ -6,7 +6,9 @@
 
 ## Overview
 
-Extends the railway network to 139 cities and replaces exhaustive recursive exploration with a priority queue ordered by distance. The report describes a done array indexed by city ID and predecessor references used for reconstructing routes.
+I implemented Dijkstra's algorithm for a 139-city Swedish rail graph. In the original course benchmark, the Malmö–Kiruna query took **4.5 µs** and settled 115 cities. The modeled journey was 1,162 minutes.
+
+A priority queue chooses the shortest candidate path next. City IDs index the settled paths, and predecessor references let the program reconstruct the route.
 
 ## Results at a glance
 

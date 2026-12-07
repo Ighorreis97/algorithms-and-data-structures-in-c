@@ -8,6 +8,17 @@
 
 Two linked-list queue implementations are compared: a head-only version and one retaining a tail pointer. The benchmark distinguishes growing queues from alternating insert/remove operations.
 
+## Run the queue demo
+
+[`queue_demo.c`](queue_demo.c) adapts the two enqueue versions below into a runnable example. It counts links followed during 16 insertions and then checks FIFO order.
+
+```bash
+cc -std=c99 -O2 -Wall -Wextra 06-queues/queue_demo.c -o /tmp/id1021-queue-demo
+/tmp/id1021-queue-demo
+```
+
+Run from the repository root. The head-only version follows 105 links and the head-and-tail version follows zero. These are counts from the standalone demo. The timing tables below come from the original coursework.
+
 ## Results at a glance
 
 ![Queue implementation and optimization — reported data visualization](visual.svg)
